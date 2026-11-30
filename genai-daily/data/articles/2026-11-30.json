@@ -1,0 +1,91 @@
+{
+  "fingerprint": "ef55a1c40e0d8d3f47fe4a3643e678fb4dedfef59c1d54e4807c03bca5aba750",
+  "article": {
+    "headline": "FantasyEvo enhances video generation with self-evolving prompts",
+    "lead": "FantasyEvo improves physical fidelity in video generation through self-evolving prompts, achieving significant performance gains on key benchmarks. This method streamlines the process by eliminating the need for feedback loops.",
+    "sections": [
+      {
+        "heading": "Advancements in video generation and editing",
+        "paragraphs": [
+          {
+            "text": "FantasyEvo introduces a self-evolving communication policy for video diffusion models (VDMs), enhancing physical fidelity in generated videos. It employs a judge agent to evaluate outputs against physical criteria and an evolution agent to refine the prompt-writing strategy, achieving average performance improvements of 8.5 and 24.7 points over raw prompting on the Physics-IQ and StEvo benchmarks, respectively (1).",
+            "refs": [
+              1
+            ]
+          },
+          {
+            "text": "ReelCodeBench presents a benchmark for evaluating large language models' ability to reconstruct and edit videos from code. It includes 420 videos and 844 editing tasks, revealing that reconstruction errors significantly impact editing performance, with the best models retaining only about 60% of the intended content during edits (3).",
+            "refs": [
+              3
+            ]
+          },
+          {
+            "text": "The M2R (Mesh to Remember) renderer enhances consistency in interactive video worlds by tracking surface appearances across frames. This approach improves object permanence by over 100% and achieves real-time rendering at 720p (40 FPS), demonstrating effective zero-shot transfer from synthetic data to real environments (4).",
+            "refs": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Datasets and models for 3D learning",
+        "paragraphs": [
+          {
+            "text": "HABI-12K is a synthetic dataset for scene-level 3D learning, featuring 12,081 indoor scenes and 2.16 million path-traced panoramas. It standardizes diverse sources into a common format, facilitating advanced evaluations on tasks like camera estimation and novel view synthesis (2).",
+            "refs": [
+              2
+            ]
+          },
+          {
+            "text": "Entity3R introduces an end-to-end geometric foundation model that enhances class-agnostic 3D entity understanding. It employs a dual-branch backbone and learnable global object queries, achieving state-of-the-art results in entity segmentation and geometric reconstruction tasks (6).",
+            "refs": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Innovations in multimodal generation",
+        "paragraphs": [
+          {
+            "text": "KVAE-3.0 enhances tokenizers for audio, image, and video domains, achieving over 70% win-rate in generation quality against leading open-source VAEs. It compresses frames spatially by a factor of 32 and temporally by 4, outperforming MiniMax-H3 in human preference tests (5).",
+            "refs": [
+              5
+            ]
+          },
+          {
+            "text": "AliceAI-Foundation-80B-A3B-Base is a mixture-of-experts language model with 80 billion parameters, achieving leading zero-shot reasoning results. It incorporates novel techniques to stabilize training and improves performance on factual knowledge tasks, particularly in Russian-language benchmarks (7).",
+            "refs": [
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Camera estimation and reconstruction techniques",
+        "paragraphs": [
+          {
+            "text": "Jojo4D introduces a framework for 4D reconstruction of dynamic scenes using two synchronized, uncalibrated cameras. It employs a novel bundle adjustment approach, achieving higher average dense-reconstruction F1 scores compared to existing methods, validated across seven datasets (8).",
+            "refs": [
+              8
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific physical criteria does FantasyEvo use for evaluation?"
+      },
+      {
+        "ref": 3,
+        "question": "How do reconstruction errors affect editing performance in ReelCodeBench?"
+      },
+      {
+        "ref": 4,
+        "question": "What techniques does M2R use to achieve real-time rendering?"
+      }
+    ]
+  }
+}
