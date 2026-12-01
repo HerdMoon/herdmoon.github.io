@@ -1,0 +1,105 @@
+{
+  "fingerprint": "0ffd4d57757638462df122dacaf24e64d26f7017a40d2d6cbb92a256ba778358",
+  "article": {
+    "headline": "Semantic Forcing enhances interactive video generation",
+    "lead": "Semantic Forcing improves video coherence and quality by integrating semantic modeling. It outperforms existing models in instruction adherence and long-range consistency.",
+    "sections": [
+      {
+        "heading": "Advancements in video and world modeling",
+        "paragraphs": [
+          {
+            "text": "Semantic Forcing introduces a framework for streaming interactive video generation. It combines high-level semantic evolution modeling with an autoregressive language model and a causal diffusion transformer, resulting in improved semantic coherence and visual quality (1). LoopCA presents a looped dual-stream diffusion Transformer for joint 4D world modeling, achieving a PSNR of 27.91 dB and reducing model parameters by 35.7% compared to a non-looped baseline. It also enhances manipulation success rates by 61.8 percentage points (2).",
+            "refs": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "FlowSplat offers a novel approach to sparse-view 3D scene reconstruction using normalizing flows. This method models a scene-conditioned continuous distribution over 3D space, achieving state-of-the-art reconstruction quality with fewer primitives (3). Reciprocal World Models enhance decision-making by refining planning and imagination, increasing planning success from 70.9% to 79.1% (5). RoMA serves as a vision-language model that improves robotic task performance, achieving a 76.7% success rate in real-world tasks (6).",
+            "refs": [
+              3,
+              5,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Improvements in image generation and training",
+        "paragraphs": [
+          {
+            "text": "Semantic-aware decoding enhances latent generative models by conditioning on semantic representations, reducing generation gFID by up to 16% (4). StairDrop introduces a hierarchical token dropping method for diffusion transformers, achieving an FID of 1.47 while using half the training compute of traditional methods (8). GuaVAE aligns latent space representation with classifier-free guidance, achieving a gFID score of 1.43 (10).",
+            "refs": [
+              4,
+              8,
+              10
+            ]
+          },
+          {
+            "text": "Adversarial Procedural Modeling leverages a language-model backend to create reusable programs for generating 3D building interiors, significantly increasing generation speed (11). Clipstral is a dual encoder for embedding images, videos, and multilingual text, outperforming 13 other encoders in retrieval tasks (12).",
+            "refs": [
+              11,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Enhancing multimodal reasoning and efficiency",
+        "paragraphs": [
+          {
+            "text": "RELAY introduces an early-stopping framework for multimodal reasoning, improving accuracy by 3.4% and reducing token usage by 39% (13). Prefix Rejection Fine-Tuning enhances reasoning accuracy in vision-language models, achieving a +6.7% increase in natural accuracy (14). Granite Docling V2 presents compact vision-language models that convert page images into structured markup, improving token efficiency (15).",
+            "refs": [
+              13,
+              14,
+              15
+            ]
+          },
+          {
+            "text": "Token-Anchored Latent Attention reduces KV cache size in Looped Transformers, enhancing training efficiency (16). GoModel is an open-source AI gateway that enables efficient deployment of large language models (17).",
+            "refs": [
+              16,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "World models and control",
+        "paragraphs": [
+          {
+            "text": "The paper introduces Terrain-Grounded Imagination (TGI), a novel approach that enhances model-based reinforcement learning for legged locomotion by utilizing a learned world model that focuses on the robot's responses to pre-generated terrains.",
+            "refs": [
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video models and tools",
+        "paragraphs": [
+          {
+            "text": "Will It Render? Learned Attention Steering for Object Presence in Text-to-Video — The paper introduces AttnSteer, a learned attention-steering model that enhances object rendering in text-to-video diffusion models by directly predicting object presence from intermediate cross-attention maps.",
+            "refs": [
+              9
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific improvements does Semantic Forcing provide in video generation?"
+      },
+      {
+        "ref": 2,
+        "question": "How does LoopCA enhance manipulation success rates in robotics?"
+      },
+      {
+        "ref": 4,
+        "question": "What are the benefits of semantic-aware decoding in latent generative models?"
+      }
+    ]
+  }
+}
