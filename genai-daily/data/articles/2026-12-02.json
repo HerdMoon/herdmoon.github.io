@@ -1,0 +1,104 @@
+{
+  "fingerprint": "c2fee8585acdb811747d98d04d94db5db61f0362d989674815eaa05865a7dfe3",
+  "article": {
+    "headline": "CohereWorld enhances interactive video world models",
+    "lead": "CohereWorld improves scene consistency through a novel reward system. It achieves significant performance gains in cross-action and loop consistency.",
+    "sections": [
+      {
+        "heading": "Advancements in video generation and interaction modeling",
+        "paragraphs": [
+          {
+            "text": "CohereWorld introduces a reinforcement learning framework that enhances interactive video world models. It employs a three-level reward system for spatial and long-horizon consistency, leading to improved scene identity and geometry preservation during viewpoint changes (1). RoCoCo presents a model for generating video and 3D motion for two-person interactions, allowing for individual action prompts while maintaining mutual influence, resulting in better motion quality and video consistency (2). DominoPlanner enhances physical dynamics in video generation by composing executable plans from code tools, improving causal consistency and event coordination (7). PhysGenHOI focuses on hand-object interactions, integrating physical reasoning to enhance realism and consistency in generated videos (8).",
+            "refs": [
+              1,
+              2,
+              7,
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Innovations in 3D scene generation and medical imaging",
+        "paragraphs": [
+          {
+            "text": "GaussianDiT proposes a framework for rapid indoor 3D Gaussian scene generation, achieving significant speed and geometric coverage improvements over autoregressive methods (4). The interventional resimulation framework presented in What if ...? enables the generation of alternative physical outcomes from video input, demonstrating improvements in physical accuracy and counterfactual consistency (5). In medical imaging, SCoPE introduces a gaze prediction model that enhances abnormality localization in CT scans, while RadContour leverages frozen MLLMs for text-prompted segmentation of 3D medical images, achieving competitive results without additional training (10, 11).",
+            "refs": [
+              4,
+              5,
+              10,
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Benchmarking and evaluation in multimodal models",
+        "paragraphs": [
+          {
+            "text": "MySAM presents a method for personalized segmentation by inverting object identities into the prompt space of the SAM3 model, achieving state-of-the-art performance on segmentation benchmarks (12). TUTUS evaluates identity anonymization in MLLMs, revealing the limitations of training-free methods and proposing post-training strategies for better performance (13). Steering What VLMs Should See introduces learnable steering tokens to mitigate biases in vision-language models, achieving significant improvements over traditional prompting methods (14).",
+            "refs": [
+              12,
+              13,
+              14
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Quantization techniques and stereo matching",
+        "paragraphs": [
+          {
+            "text": "Diff4Diff introduces a quantization technique for diffusion transformers that improves generation quality while maintaining efficiency (15). The Stereo Geometry Transformer enhances stereo matching capabilities, achieving a notable reduction in zero-shot error rates through geometric guidance and a simplified loss function (16). These advancements highlight ongoing efforts to improve model performance across various applications in generative media.",
+            "refs": [
+              15,
+              16
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video models and tools",
+        "paragraphs": [
+          {
+            "text": "Video Models as Generative Renderers — The paper introduces the concept of \"generative renderers\" in video models, emphasizing a shift from integrated content generation to conditional rendering based on detailed external specifications.",
+            "refs": [
+              3
+            ]
+          },
+          {
+            "text": "DramaFlow introduces a state-driven multi-agent pipeline for industrial short-drama video production, significantly improving production consistency and efficiency by explicitly managing production states such as character identity and scene geometry.",
+            "refs": [
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Image synthesis and editing",
+        "paragraphs": [
+          {
+            "text": "The paper introduces Pictor-27B, an open-source LLM that excels in code-based image generation (CIG) through a two-stage post-training process involving distillation from stronger models and reinforcement learning.",
+            "refs": [
+              6
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific improvements does CohereWorld achieve in scene consistency?"
+      },
+      {
+        "ref": 2,
+        "question": "How does RoCoCo enhance the quality of generated interactions?"
+      },
+      {
+        "ref": 4,
+        "question": "What are the key benefits of GaussianDiT's rapid scene generation?"
+      }
+    ]
+  }
+}
