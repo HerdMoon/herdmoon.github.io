@@ -1,0 +1,79 @@
+{
+  "fingerprint": "67e45b72cf7d7f5ba8ce2589f4473d0e023ded68d2293e68138470f8ffe449f3",
+  "article": {
+    "headline": "Advancements in video generation and world modeling techniques",
+    "lead": "Recent methods improve video generation quality and interaction fidelity while addressing challenges in world modeling. Techniques range from adaptive memory systems to physics-aware generation frameworks.",
+    "sections": [
+      {
+        "heading": "Video generation improvements",
+        "paragraphs": [
+          {
+            "text": "Rover enhances interaction fidelity in video reshooting, achieving a 71.6% interaction-fidelity vote on human-object interactions by fine-tuning a video diffusion model with a dataset of 13.5K videos (1). AfterMath predicts 3D point trajectories conditioned on actions, improving dynamics quality by 53.3% and requiring 4.6x fewer training epochs compared to state-of-the-art methods (2). Synchro employs view-time autoregression for real-time video generation from a shared memory, supporting diverse applications and maintaining consistent outputs for up to 60 seconds (3). CodecMem introduces a motion-compensated codec that achieves 18× fewer inference FLOPs than dense attention while enhancing long-context video generation (4). DriveBlox focuses on driving video generation, improving scene control and consistency through instance-level memory (5). EvoMA manages memory for consistent long video generation, enhancing identity consistency and state alignment (13). ParForce improves physically coherent video generation by utilizing physics-aware conditions, achieving significant reductions in Fréchet Video Distance (15).",
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              13,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "World modeling techniques",
+        "paragraphs": [
+          {
+            "text": "Landing-Aware Planning and Adaptation (LAPA) integrates a landing model into hierarchical world models, achieving performance gains of 6 to 52 points across various tasks (6). SPiCA enables targeted behavioral hijacking of world models, achieving high success rates while exposing security vulnerabilities (8). The World Turing Machine introduces learned read-write memory for spatial modeling, surpassing existing baselines in novel-view synthesis (11). UnboundRun enhances interactive environments with a 3D visibility-guided memory system, optimizing historical data retrieval for real-time rendering (9). PrevisWorld benchmarks agentic video creation through multi-level 3D previsualization, addressing physical plausibility in video generation (12).",
+            "refs": [
+              6,
+              8,
+              9,
+              11,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Training and evaluation advancements",
+        "paragraphs": [
+          {
+            "text": "The native autoregressive video generation model improves performance by eliminating bidirectional pretraining, achieving a 21.5% improvement in FVD metrics (7). fwDiT enhances diffusion transformers by forwarding late-layer features across sampling steps, significantly improving unguided image generation performance (14). Test-Time Self-Supervised Learning for Motion Diffusion recovers 3D human motion from occluded videos, reducing mean vertex error and improving pose accuracy (16).",
+            "refs": [
+              7,
+              14,
+              16
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video models and tools",
+        "paragraphs": [
+          {
+            "text": "WeGen2 introduces a novel Asymmetrical Mixture-of-Transformer (A-MoT) architecture that integrates understanding and generation in a native pixel-space model, achieving enhanced performance in multimodal creation tasks.",
+            "refs": [
+              10
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific improvements does Rover achieve in interaction fidelity?"
+      },
+      {
+        "ref": 6,
+        "question": "How does LAPA integrate landing models into hierarchical world models?"
+      },
+      {
+        "ref": 15,
+        "question": "What methods does ParForce use to improve physics-aware video generation?"
+      }
+    ]
+  }
+}
