@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全面战争：战锤3 全机制与数据百科 | 战斗手册 · 经济公式 · 全族兵种表 · 领主英雄加点</title>
+  <meta name="description" content="全面战争：战锤3 (Patch 9.1) 四合一中文百科：巍京讲武堂战斗机制手册、全派系经济解包公式、25种族1439支兵种完整面板库、508位领主与英雄技能树及加点选择指南。" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">锤3</div>
+        <div>
+          <div class="brand-title">战锤3 机制与解包数据全书</div>
+          <div class="brand-sub">Patch 9.1 实测解包 · 战斗手册 + 经济百科 + 25族兵种表 + 领主英雄加点</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="主页面切换">
+        <button class="nav-tab active" data-page="combat" type="button">⚔ 战斗机制手册</button>
+        <button class="nav-tab" data-page="economy" type="button">💰 全族经济百科</button>
+        <button class="nav-tab" data-page="units" type="button">🛡 全族兵种数据表</button>
+        <button class="nav-tab" data-page="heroes" type="button">👑 领主英雄与加点</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <input id="search-box" class="search-input" type="search" placeholder="全局快速检索当前页..." aria-label="搜索当前页面" />
+        <button id="theme-toggle" class="icon-btn" type="button">切换亮色</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="侧边导航">
+      <div id="toc-heading" class="sidebar-heading">战斗手册目录</div>
+      <ul id="toc-list" class="toc-list"></ul>
+    </aside>
+
+    <main id="main-content"></main>
+  </div>
+
+  <script src="combat-page.js"></script>
+  <script src="economy-page.js"></script>
+  <script src="units-data.js"></script>
+  <script src="characters-data.js"></script>
+  <script src="units-page.js"></script>
+  <script src="heroes-page.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
