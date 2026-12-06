@@ -1,0 +1,70 @@
+{
+  "fingerprint": "cb48eaf42a75b00548d571b95b2e2f852a24b6bb07ce4818897eaecba36ffb76",
+  "article": {
+    "headline": "Ocular-adaptive methods and efficient multimodal models",
+    "lead": "Recent advancements focus on improving model efficiency and interpretability across various domains. Notable contributions include ocular-adaptive techniques for reflection removal and compact vision-language models for diverse tasks.",
+    "sections": [
+      {
+        "heading": "Ocular-adaptive reflection removal",
+        "paragraphs": [
+          {
+            "text": "The paper \"Seeing Through the Glare\" introduces OcuBench, a benchmark for eyeglass reflection removal. It includes 10,280 synthetic pairs and 732 real-input pseudo-pairs, enhancing evaluation under diverse conditions. The authors also present OcuFlow, an ocular-adaptive pixel MeanFlow framework that improves reflection removal quality and ocular fidelity, achieving a 67.32% selection rate in a user study, significantly higher than competing methods (1).",
+            "refs": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Vision-language models and interpretability",
+        "paragraphs": [
+          {
+            "text": "\"SleepVLM\" presents a vision-language model for sleep staging that enhances auditability. It provides interpretable, rule-grounded rationales alongside classification outputs, achieving performance comparable to state-of-the-art methods while enabling automated rule audits (2). Meanwhile, \"Mirage\" is a compact vision-language model that integrates OCR, object detection, segmentation, and decision-making in a 22 MB framework. It maintains competitive performance while being suitable for resource-constrained environments (7).",
+            "refs": [
+              2,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Scaling laws and multimodal optimization",
+        "paragraphs": [
+          {
+            "text": "The study on \"Multimodal Scaling Laws\" analyzes model-to-brain alignment in task-optimized neural networks. It reveals trends such as pretraining saturation and improvements from hybrid task and neural data optimization. The authors introduce a cross-attention mapping technique that reduces parameter count while enhancing alignment (3). This work synthesizes insights from over 600 models, advancing understanding of multimodal alignment in neural modeling (3).",
+            "refs": [
+              3
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Efficiency in generative models",
+        "paragraphs": [
+          {
+            "text": "\"LiteCa\" introduces a memory-efficient feature caching framework for Diffusion Transformers, achieving a 90-99% reduction in memory usage compared to traditional methods. It enhances inference speed while maintaining state-of-the-art performance in generative tasks (4). Additionally, the \"unsloth\" repository provides a user interface for training various large language models and diffusion models, streamlining workflows for researchers (5). \"OpenCreator\" is an open-source workspace for video translation and dubbing, supporting over 120 languages and emphasizing modularity for content production (6).",
+            "refs": [
+              4,
+              5,
+              6
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific conditions does OcuBench evaluate for reflection removal?"
+      },
+      {
+        "ref": 2,
+        "question": "How does SleepVLM ensure rule-grounded rationales in sleep staging?"
+      },
+      {
+        "ref": 4,
+        "question": "What are the implications of LiteCa's memory reduction for generative tasks?"
+      }
+    ]
+  }
+}
