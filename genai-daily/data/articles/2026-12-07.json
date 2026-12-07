@@ -1,0 +1,75 @@
+{
+  "fingerprint": "fb8a5ad3369c747a378f7fc24d21e8453c2fda1f12143ca0795dcbaf1b02bc6a",
+  "article": {
+    "headline": "Integrating physical simulation with generative video models",
+    "lead": "Recent advancements in generative video modeling enhance realism and efficiency. Techniques like state-centric information and zero-shot frameworks improve model performance across various tasks.",
+    "sections": [
+      {
+        "heading": "Advancements in generative video modeling",
+        "paragraphs": [
+          {
+            "text": "The paper \"Beyond Pixels: Grounding Video World Models with State-Centric Information\" presents a dual-stream model that integrates state-centric information with video data. This approach improves model efficiency and interpretability, achieving performance within 0.4 gFID of fully paired models using only 10% paired clips (1). Similarly, \"InterPlay: Bridging Physical Simulation and Flexible Video Generation\" introduces a training-free framework that combines physical simulation with video generation. It achieves state-of-the-art performance on benchmarks like Morpheus, improving scores significantly (2).",
+            "refs": [
+              1,
+              2
+            ]
+          },
+          {
+            "text": "The framework \"Generate, Track, Match (GTM)\" offers a zero-shot method for dense correspondence between non-rigid 3D shapes using pretrained video models. It matches or surpasses state-of-the-art results on benchmarks like TOPKIDS and DT4D intra (4). In contrast, \"Denoising Predictive Coding: End-to-End Generative World Models\" transforms video generative models into a Joint-Embedding Predictive Architecture, achieving high predictive accuracy with fewer parameters (5).",
+            "refs": [
+              4,
+              5
+            ]
+          },
+          {
+            "text": "\"EventWorld: Forecasting Future Geometry from Events Alone\" introduces a framework that forecasts future geometry using only event data, achieving significant reductions in depth error compared to RGB-based methods (6). Meanwhile, \"Beyond Generative Modeling: Harnessing Visual Latent Dynamics for Action Learning\" leverages visual latent dynamics to enhance robot action learning, demonstrating high success rates on various benchmarks (7).",
+            "refs": [
+              6,
+              7
+            ]
+          },
+          {
+            "text": "The study \"Probing Pretrained Image Generators for Universal Vision Tasks\" enhances pretrained image generators' performance on vision tasks through a novel probing method, significantly improving validation and test dataset scores (8). In the realm of tools, the \"gflow-cli\" facilitates video and image generation across coding environments, improving workflow efficiency (9).",
+            "refs": [
+              8,
+              9
+            ]
+          },
+          {
+            "text": "Repositories like \"turboderp-org/exllamav3\" and \"jesdga95/basalt\" focus on optimizing inference for large language models and generative models, respectively, enhancing performance on consumer-grade hardware (10, 11). The \"magnitude\" repository introduces an inference engine that efficiently distributes machine learning models across various resources, making it accessible for standard hardware (12).",
+            "refs": [
+              10,
+              11,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Geometry and reconstruction",
+        "paragraphs": [
+          {
+            "text": "BLIP-3D introduces a unified model for text-to-3D, image-to-3D, and multi-view-to-3D generation, significantly improving generation quality across modalities.",
+            "refs": [
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "How does the dual-stream model improve interpretability?"
+      },
+      {
+        "ref": 2,
+        "question": "What specific scene elements does InterPlay simulate?"
+      },
+      {
+        "ref": 4,
+        "question": "What benchmarks does GTM improve upon?"
+      }
+    ]
+  }
+}
