@@ -1,0 +1,105 @@
+{
+  "fingerprint": "9903b2b8bb15884b20126ae6a7efe086a108bd62114ba895bbfd502282a10f2d",
+  "article": {
+    "headline": "Efficient methods for 3D modeling and video generation",
+    "lead": "Recent advancements focus on improving efficiency and accuracy in 3D modeling and video generation tasks. These methods leverage novel frameworks and datasets to enhance performance across various applications.",
+    "sections": [
+      {
+        "heading": "3D modeling innovations",
+        "paragraphs": [
+          {
+            "text": "Code-Any-Shape generates 3D programs from a single image in one pass, using a new geometry language called GeoFunc. It operates at 200 times lower inference costs than existing methods, validated against multiple benchmarks (1). WorldGround3D interprets free-form language queries to identify objects and predict their 3D bounding boxes, achieving an 11.0 ODS improvement over the strongest baseline (2). PartBloom combines structural reasoning with 3D generative priors to enhance the quality of generated 3D assets from single images (7). VSurf reconstructs coherent 3D surfaces from unposed multi-view images, improving geometric accuracy and surface normal consistency (12). CHARM enhances image generation efficiency by leveraging the Hilbert order for spatial locality, achieving a 19.75x throughput improvement (15). JAM integrates multi-view observations and language guidance for visual robot control, running significantly faster than existing models (16). Jeveration generates 512 px images in a single decision-making step, streamlining the image synthesis process (17).",
+            "refs": [
+              1,
+              2,
+              7,
+              12,
+              15,
+              16,
+              17
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video generation frameworks",
+        "paragraphs": [
+          {
+            "text": "PALA optimizes video generation by reallocating compute resources across denoising stages, improving both physical plausibility and aesthetic quality while reducing inference costs (3). TEMPURA enhances temporal reasoning in Video-MLLMs by rerouting visual representations to the language decoder, achieving significant accuracy improvements across benchmarks (8). LynnReal-Omni 2.0 introduces a multimodal video framework for film production, achieving first-place rankings on multiple conditions and enabling efficient narrative planning (9). UniWAVE unifies action prediction and world modeling for robot control, improving performance across various robotic settings (6).",
+            "refs": [
+              3,
+              8,
+              9,
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Generative model datasets and benchmarks",
+        "paragraphs": [
+          {
+            "text": "WorldRender introduces a dataset for proxy-conditioned world modeling, enhancing generative model training with RGB videos and multi-fidelity proxies (4). The dataset features a geometry-guided memory mechanism that improves long-horizon consistency and establishes a new benchmark for evaluating generative model performance (4). Code2RSI enhances interactive environment construction through recursive self-improvement, demonstrating versatility in scene generation and task-driven applications (10).",
+            "refs": [
+              4,
+              10
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Image synthesis and editing",
+        "paragraphs": [
+          {
+            "text": "Fantastic Tokens and Where to Edit Them — The paper introduces Revelio, a novel editing framework that significantly reduces computational costs by editing only the relevant latent tokens in images and videos, achieving a 2.8 to 3.9 times reduction in diffusion transformer compute compared to previous methods.",
+            "refs": [
+              5
+            ]
+          },
+          {
+            "text": "The paper introduces \"Inspiration Sliders,\" a training-free method for image editing that enhances user creativity by allowing intuitive exploration of the \"Inspiration Space\" through adjustable controls over spatial scales and influence levels of reference images.",
+            "refs": [
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal learning",
+        "paragraphs": [
+          {
+            "text": "Unified Continuous Diffusion for Multimodal Modeling — The paper introduces Unified Continuous Diffusion, a multimodal model that generates both text and images using continuous diffusion, improving joint optimization by aligning language and vision gradients.",
+            "refs": [
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "World models and control",
+        "paragraphs": [
+          {
+            "text": "The paper introduces Assisted On-Policy Self-Improvement (AOPSI), a novel training pipeline for World Action Models (WAMs) that enhances performance by addressing action-exposure bias without requiring expert demonstrations.",
+            "refs": [
+              14
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What are the implications of using GeoFunc for 3D generation?"
+      },
+      {
+        "ref": 3,
+        "question": "How does PALA improve video generation efficiency?"
+      },
+      {
+        "ref": 4,
+        "question": "What advantages does WorldRender offer for generative model training?"
+      }
+    ]
+  }
+}
