@@ -1,0 +1,81 @@
+{
+  "fingerprint": "afd7ed26fcfcf3b61e2381322f641fa4d48fc03475f145d1fa6bf9fcb09ee0c9",
+  "article": {
+    "headline": "Generative frameworks for 3D modeling and video generation",
+    "lead": "Recent developments in generative frameworks enhance 3D modeling and video generation, balancing performance and flexibility. These methods improve reconstruction quality, control, and user experience across various applications.",
+    "sections": [
+      {
+        "heading": "3D modeling advancements",
+        "paragraphs": [
+          {
+            "text": "WorldScape 3.0 introduces a reality-grounded agentic world modeling framework that allows real-time interactive 3D world construction, achieving over 30 FPS. It features live editing during physics simulations and scalable multi-agent interactions, facilitating open-ended exploration and content creation (1). AHa-3D enhances real-to-sim reconstruction by integrating 3D vision techniques, reducing Chamfer Distance by 20% and halving photometric loss on the HARMONY300 dataset (2). Aion presents a continuous-time 4D scene representation for accurate reconstruction and tracking, outperforming existing methods by approximately 30% in forecasting metrics (4). CROSSBOW improves high-resolution reconstruction using a lightweight adapter that enhances frozen pretrained models, achieving sharper geometry and better accuracy (6). DiFF3R addresses occlusions in 3D reconstruction by completing occluded content without requiring distractor masks, validated on the Distract3D dataset (7). Conformal Uncertainty Calibration applies conformal prediction for uncertainty calibration in 3D Gaussian Splatting, improving decision-making in reconstruction tasks (8). MaskWM utilizes mask-derived geometry for object-centric world modeling, significantly enhancing trajectory accuracy and predictive performance (14). Lastly, WaDi enhances few-step visual generation, achieving state-of-the-art FID scores while using fewer parameters (15). ",
+            "refs": [
+              1,
+              2,
+              4,
+              6,
+              7,
+              8,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video generation techniques",
+        "paragraphs": [
+          {
+            "text": "EditAnimate allows instruction-guided modifications of character animations, outperforming existing methods by effectively differentiating between reference motion and specified edits (3). SimShoot improves aesthetic portrait reshooting using a vision-language planner and video diffusion model, achieving a 54.9-60.8% win rate over existing baselines (10). GraphSteer guides text-to-video diffusion models with scene graphs, enhancing spatial accuracy and multi-relation accuracy in generated videos (11). Text-to-Image Diffusion Distillation introduces Conditional Attraction and Marginal Repulsion, reducing training time by approximately 80% while improving generation quality (12). A^2-R1 circumvents aesthetic censorship in text-to-image models, achieving high scores on the Z-Image-Turbo dataset (13). AnomCraft provides a data pipeline for mask-free anomaly generation, enhancing flexibility and generalization in visual inspection tasks (9). ",
+            "refs": [
+              3,
+              9,
+              10,
+              11,
+              12,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Open-source tools and frameworks",
+        "paragraphs": [
+          {
+            "text": "Spanner introduces a weights-only pseudometric for lineage tracing across LLM architectures, achieving high effectiveness in measuring cumulative learning rates (16). The repository \"zed-industries/gpui\" presents a GPU-accelerated UI framework for Rust, enhancing performance in graphics-intensive applications (17). The \"majidmanzarpour/threejs-game-skills\" repository provides a framework for developing polished browser games with Three.js, emphasizing modularity and ease of use for integrating AI-generated assets (18).",
+            "refs": [
+              16,
+              17,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Image synthesis and editing",
+        "paragraphs": [
+          {
+            "text": "Quantum Reservoir Computing as a Denoiser for Diffusion-Based Quantum-State Reconstruction and Image Generation — The paper introduces a novel denoiser for diffusion-based quantum-state reconstruction and image generation using quantum reservoir computing, which extracts features from noisy inputs and diffusion time steps.",
+            "refs": [
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What are the key features of WorldScape 3.0?"
+      },
+      {
+        "ref": 3,
+        "question": "How does EditAnimate improve character animation?"
+      },
+      {
+        "ref": 10,
+        "question": "What techniques does SimShoot use for aesthetic portrait reshooting?"
+      }
+    ]
+  }
+}
