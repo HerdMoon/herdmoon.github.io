@@ -1,0 +1,160 @@
+{
+  "fingerprint": "2d5e40731c03b7a716ad6fb1e97f40ac71b20baf958e7ab1f850eadfe5c32887",
+  "article": {
+    "headline": "Evaluating generative models across video, 3D, and multimodal tasks",
+    "lead": "Recent studies reveal significant advancements in generative model evaluation and performance, highlighting trade-offs in realism, control, and efficiency.",
+    "sections": [
+      {
+        "heading": "Evaluation methods and performance insights",
+        "paragraphs": [
+          {
+            "text": "The paper \"Video and World Models Should Understand the Arrow of Time, but Can Secretly Cheat with Compression Artifacts Instead\" introduces COCOCHAOS and AoT Codec-Free, two methods to evaluate how video models rely on codec artifacts for temporal understanding. The authors find that many models achieve high performance through these shortcuts, raising concerns about the validity of previous assessments (1).",
+            "refs": [
+              1
+            ]
+          },
+          {
+            "text": "\"Do Generators Think in Pixels? Locating Reasoning in Image and Video Generators\" presents PixelProbe, a diagnostic suite that reveals current models primarily reason in text rather than pixels. Only one model effectively solved visual reasoning tasks, indicating a significant gap in visual comprehension (5).",
+            "refs": [
+              5
+            ]
+          },
+          {
+            "text": "The study \"Causal Self Forcing: Causal Teachers Beat Bidirectional Teachers in Interactive Video Model Distillation\" introduces Causal Self Forcing (CSF), which improves few-step autoregressive models by allowing causal teachers to score student rollouts effectively. This method challenges the belief that causal teachers yield weaker students (10).",
+            "refs": [
+              10
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Advancements in video generation and editing",
+        "paragraphs": [
+          {
+            "text": "\"SoPhy: Physically Plausible Video Generation via Self-Distillation\" enhances physical realism in video generation by using self-distillation from a pretrained model. This method significantly improves the synthesis of realistic motion and interactions (2).",
+            "refs": [
+              2
+            ]
+          },
+          {
+            "text": "\"Agentic Video Motion Editing with Point Tracks\" presents a framework for text-driven video editing that enhances motion edit accuracy while preserving the original scene. This method achieves superior performance in editing actions and interactions (3).",
+            "refs": [
+              3
+            ]
+          },
+          {
+            "text": "\"A Judge Is All You Need: Adding Control to Editing Models without Paired Data\" introduces a framework that enhances control in image editing without paired data, outperforming traditional models in various editing tasks (8).",
+            "refs": [
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "3D modeling and multimodal integration",
+        "paragraphs": [
+          {
+            "text": "\"VOLT: 3D Medical Foundation Model for Volumetric Latent Tokenization\" improves volumetric tokenization through a two-stage pretraining strategy, achieving significant performance gains in medical tasks (4).",
+            "refs": [
+              4
+            ]
+          },
+          {
+            "text": "\"OmniDiMM: Bridging 1D, 2D, and 3D with Any-to-Any Multimodal Modeling\" presents a foundation model that integrates multiple modalities, achieving state-of-the-art performance in various tasks (9).",
+            "refs": [
+              9
+            ]
+          },
+          {
+            "text": "\"PRIMA: Plausible Human-Object-Scene Reconstruction with Interaction-Guided Multi-modal Agents\" enhances 3D scene reconstruction from photographs, showing significant improvements in human-object interaction understanding (6).",
+            "refs": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Efficiency and memory management in generative models",
+        "paragraphs": [
+          {
+            "text": "\"EffiMem: Efficient Multimodal Agent Memory through Joint Fidelity and Cache Optimization\" introduces a framework that reduces execution time significantly while maintaining performance, enhancing decision-making in multimodal contexts (15).",
+            "refs": [
+              15
+            ]
+          },
+          {
+            "text": "\"Flow Model Post-Training as Representation Distribution Matching\" presents FlowRDM, which improves performance across tasks by guiding updates with high-reward samples, achieving notable increases in total reward (16).",
+            "refs": [
+              16
+            ]
+          },
+          {
+            "text": "\"Real-Time VLAs with World Model Foresight\" introduces WM4VLA, which reduces inference latency significantly, improving real-time vision-language-action tasks (11).",
+            "refs": [
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "World models and control",
+        "paragraphs": [
+          {
+            "text": "UpMimic introduces a unified physics-based framework that learns a single shape-conditioned policy for executing heterogeneous human-object interactions while correcting inaccuracies in motion capture and video reconstructions.",
+            "refs": [
+              7
+            ]
+          },
+          {
+            "text": "Steer-S1 introduces a novel steerable world-action model (WAM) that enhances robotic manipulation by integrating vision-language models (VLMs) for precise action execution based on task-level reasoning.",
+            "refs": [
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Geometry and reconstruction",
+        "paragraphs": [
+          {
+            "text": "The paper introduces a unified framework for 3D coding, which represents spatial and dynamic content as executable programs, enhancing the editing, simulation, and manufacturing capabilities of generative 3D models.",
+            "refs": [
+              12
+            ]
+          },
+          {
+            "text": "Feed-Forward Long Sequence Streaming 3D Gaussian Splatting with Token Memory Retrieval — The paper introduces ReMemSplat, a novel approach to streaming feed-forward 3D Gaussian Splatting that enhances the efficiency of long sequence reconstruction by utilizing two memory systems for chunk retrieval.",
+            "refs": [
+              14
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Models, methods and tools",
+        "paragraphs": [
+          {
+            "text": "NVIDIA/Megatron-LM — NVIDIA's Megatron-LM is a framework designed for the distributed pre-training and post-training of large generative AI models, optimizing both training efficiency and scalability.",
+            "refs": [
+              17
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "How do COCOCHAOS and AoT Codec-Free evaluate model performance?"
+      },
+      {
+        "ref": 2,
+        "question": "What improvements does SoPhy bring to video generation realism?"
+      },
+      {
+        "ref": 10,
+        "question": "How does Causal Self Forcing challenge existing beliefs about causal teachers?"
+      }
+    ]
+  }
+}
