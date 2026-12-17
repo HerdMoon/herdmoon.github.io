@@ -1,0 +1,77 @@
+{
+  "fingerprint": "9c73ec678a079324b6fb3824ff280826dca55385dbe113127110baa433b4ac73",
+  "article": {
+    "headline": "Causal parallel decoding distillation for video generation",
+    "lead": "Causal PDD enhances video generation quality and diversity while reducing computational costs. This method aligns causal and bidirectional teacher models to improve long-horizon consistency in real-time applications.",
+    "sections": [
+      {
+        "heading": "Recent advancements in video generation methods",
+        "paragraphs": [
+          {
+            "text": "Causal Parallel Decoding Distillation (Causal PDD) introduces a single-stage distillation framework for few-step autoregressive video generation. It enhances quality and diversity by aligning the chunk-wise trajectory of a causal teacher with the window-wise distribution of a bidirectional teacher, achieving state-of-the-art performance in text-to-video and depth-conditioned tasks (1). \n\nYou Only Denoise Once (L1FT) enables one-step action prediction in world action models using an $L_1$ loss to supervise denoised actions. This method eliminates iterative denoising, achieving up to 24.4× speedups in inference time while matching or exceeding existing multi-step methods (2). \n\nFast Temporal-IDIR (ftIDIR) presents a time-conditioned implicit neural representation for 4D image registration, reducing model size and training speeds significantly while maintaining accuracy on landmark tracking (3). \n\nHandLoop integrates a Trajectory World Model with a feedback module for 3D hand motion reconstruction, achieving state-of-the-art performance across multiple datasets by predicting multimodal future trajectories (4). \n\nCoRAct mitigates concurrent action omission in text-to-video generation by ensuring all simultaneous actions are attended to, significantly improving event order and reducing omissions (6). \n\nPixVerse-Omni produces high-quality 90-second videos at 2K resolution using a single multimodal architecture, achieving over 99% video attention sparsity and reducing compute costs (9). \n\nDigital World Models (DWMs) predict cloud infrastructure behavior, outperforming existing models by effectively forecasting incidents before they occur (10). \n\nCosmos-Latent-Policy leverages latent states from a video world model for action policy learning, achieving efficiency gains while maintaining video quality (11). \n\nPoseSpecGS introduces a pose-aligned Gaussian splatting method for multimodal novel-view synthesis, improving reconstruction quality and reducing training iterations (12). \n\nAuraWorld enhances video diffusion models through self-evolving code-driven world models, improving control fidelity and overall quality (13). \n\nVideoFoundry automates video collection and annotation, significantly enhancing training data pipelines for Video Large Language Models (14). \n\nMathes introduces a multi-agent framework for single-view 3D reconstruction, improving detail and physical plausibility (15). \n\nLorikeet integrates multiple tasks in panoramic photography without requiring task-specific outputs, streamlining workflows (16). \n\nWan2.1 enhances video synthesis quality and coherence through improved temporal consistency and spatial resolution (17). \n\nLeonxlnx/cinetic allows users to generate cinematic films from code, streamlining visual storytelling (18). \n\nMistral 5 Flash improves inference speed for large language models, achieving up to 4x faster performance (19).",
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              6,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16,
+              17,
+              18,
+              19
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video models and tools",
+        "paragraphs": [
+          {
+            "text": "Supercharging Visual Generation — This paper presents a comprehensive analysis of diffusion reinforcement learning (RL) for visual generation, identifying key mechanisms and limitations across three paradigms: reverse-process, forward-process, and mixed forward-reverse RL.",
+            "refs": [
+              5
+            ]
+          },
+          {
+            "text": "NanoRelive introduces a framework for real-time interactive video replay that achieves high-fidelity rendering at 43 frames per second, improving rendering throughput by 20.9 times and reducing peak GPU memory usage by 43% compared to InSpatio 1.5.",
+            "refs": [
+              8
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "World models and control",
+        "paragraphs": [
+          {
+            "text": "PAWM+ introduces a novel policy-agnostic world model for generalist production scheduling, enabling a single model to address various scheduling problems without the need for separate training for each variant.",
+            "refs": [
+              7
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What are the specific improvements in long-horizon consistency?"
+      },
+      {
+        "ref": 2,
+        "question": "How does L1FT compare to multi-step methods in real-time applications?"
+      },
+      {
+        "ref": 9,
+        "question": "What benchmarks did PixVerse-Omni excel in for video generation?"
+      }
+    ]
+  }
+}
