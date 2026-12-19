@@ -1,0 +1,65 @@
+{
+  "fingerprint": "6b65b241da5b89596836e330737d41ab3c44afb691f4057b13234acafae3e79f",
+  "article": {
+    "headline": "Novel methods for 3D scene generation and motion control",
+    "lead": "Recent studies introduce innovative frameworks for 3D scene generation and motion control, enhancing efficiency and realism in various applications.",
+    "sections": [
+      {
+        "heading": "3D scene generation advancements",
+        "paragraphs": [
+          {
+            "text": "The Wild-NVS dataset and benchmark facilitate novel view synthesis (NVS) from in-the-wild images, addressing challenges like appearance variation and occlusion. The Wild-NVS model employs latent representations and a unique architecture, improving appearance modeling and reducing transient artifacts (1). DriveMirror benchmarks coding agents' abilities to construct dynamic driving scenes from video and language inputs, achieving fidelity rates of 59.4% for video-to-code and 71.0% for image-and-text-to-code tasks, highlighting challenges in 3D understanding (4). Surround generates camera-controllable 360° video from unordered perspective images, achieving up to 6.8 frames per second and demonstrating superior video quality and temporal consistency compared to existing methods (9). The Multi-view Efficiency-Oriented World Model (MEO-WM) enhances zero-shot robotic planning by predicting future representations from multiple camera views, achieving approximately 6x lower predictor FLOPs than naive extensions (5). The ARC-AGI-3D benchmark evaluates agents' task execution from abstract goals in simulated 3D environments, revealing a significant gap in performance compared to humans (10). The community plugin \"ahujasid/mcp-for-blender\" allows control of Blender 3D using large language models, enhancing automation in 3D modeling (11). The open-source software \"pascalorg/editor\" supports scan-to-BIM workflows in the AECO sector, streamlining architectural modeling processes (12).",
+            "refs": [
+              1,
+              4,
+              5,
+              9,
+              10,
+              11,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Motion generation and control techniques",
+        "paragraphs": [
+          {
+            "text": "CrowdDirector presents a hierarchical framework for multi-human motion generation, achieving state-of-the-art performance in text-to-motion generation and relational control. It utilizes a social diffusion transformer for compact trajectories and a shared motion prior for full-body motion synthesis, handling larger crowds at 24.4 FPS for 32-person scenes (2). WAMology evaluates over 200 World Action Models (WAMs) through 3 million trials, revealing that video pretraining is crucial under low-data conditions, while conditioning on future observations enhances generalization. A 1.3B parameter WAM trained solely on DROID achieved state-of-the-art performance with significantly reduced training compute (3). RankGPO enhances reward alignment in video flow models by learning from relative sample rankings, allowing for faster convergence and fewer GPU-hours compared to existing methods (7). EVidRL improves long-video reinforcement learning efficiency by reusing computation across training trajectories, achieving end-to-end speedups of 2.94x over existing baselines (6).",
+            "refs": [
+              2,
+              3,
+              6,
+              7
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal learning",
+        "paragraphs": [
+          {
+            "text": "What to Trust, What to Learn — The paper introduces a grounded learning curriculum for self-evolving large multimodal models, addressing biases in the Proposer and Solver components that can lead to unreliable self-generated labels.",
+            "refs": [
+              8
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific improvements does the Wild-NVS model offer?"
+      },
+      {
+        "ref": 4,
+        "question": "How does DriveMirror evaluate coding agents' scene construction capabilities?"
+      },
+      {
+        "ref": 2,
+        "question": "What techniques does CrowdDirector use for motion generation?"
+      }
+    ]
+  }
+}
