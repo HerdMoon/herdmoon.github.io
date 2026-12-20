@@ -1,0 +1,63 @@
+{
+  "fingerprint": "95f09ab7dfd46e4f2955497b6084ccea5897671a9a4527cf8cee514db97f6934",
+  "article": {
+    "headline": "Frameworks for safer and more efficient video generation",
+    "lead": "Recent developments in video generation and world modeling enhance safety and efficiency. Techniques like orthogonal disentanglement and safety-critical world models improve physical plausibility and reduce unsafe behaviors.",
+    "sections": [
+      {
+        "heading": "Advancements in video generation",
+        "paragraphs": [
+          {
+            "text": "OctoPhys presents a framework for disentangling concurrent physical events in video generation. It uses an orthogonality objective to prevent event interference and an alignment objective for plausible dynamics, outperforming existing models on benchmarks like VideoPhy2 and Physics-IQ (1). Similarly, AMoMo introduces a world motion model that predicts contact and 3D motion from a single RGB image and language instruction. It reduces average displacement error from 24.7 cm to 13.8 cm compared to the strongest baseline, achieving predictions in just 0.35 seconds (3). Both approaches focus on improving the realism and accuracy of generated videos.",
+            "refs": [
+              1,
+              3
+            ]
+          },
+          {
+            "text": "DangerWorld enhances the training of autonomous driving policies by generating both safe and unsafe scenarios. This model expands the dataset for safety-critical training, leading to a nearly 80% reduction in unsafe driving behaviors when fine-tuned on generated data (2). It establishes a benchmark for evaluating driving policy safety, addressing a critical aspect of autonomous vehicle development.",
+            "refs": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Improving multimodal models",
+        "paragraphs": [
+          {
+            "text": "The grounded learning curriculum introduced in the paper on self-evolving multimodal models addresses biases that can lead to unreliable self-generated labels. By using a frozen detector to ground questions in visual evidence, the method improves the accuracy of Qwen3.5-9B from 75.58% to 78.61% across eleven benchmarks (4). This advancement highlights the importance of reliable data in training complex models.",
+            "refs": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Optimizing transformer architectures",
+        "paragraphs": [
+          {
+            "text": "The Mistral 5 architecture focuses on scaling transformer models, achieving a 20% improvement in inference speed while maintaining performance. Key design choices enhance training stability and reduce computational overhead, making it relevant for optimizing large language models for real-time applications (5). This work contributes to the ongoing efforts to make AI models more efficient.",
+            "refs": [
+              5
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "How does OctoPhysBench evaluate physical plausibility in videos?"
+      },
+      {
+        "ref": 2,
+        "question": "What specific scenarios does DangerWorld simulate for training?"
+      },
+      {
+        "ref": 4,
+        "question": "What biases does the grounded learning curriculum address?"
+      }
+    ]
+  }
+}
