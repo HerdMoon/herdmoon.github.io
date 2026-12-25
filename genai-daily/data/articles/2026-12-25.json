@@ -1,0 +1,86 @@
+{
+  "fingerprint": "2a39c7fb3475285171d000fb3c2e8338e58198db31aa2a7ec61f1b23e7b6f154",
+  "article": {
+    "headline": "Training-free scene editing with WorldShop framework",
+    "lead": "WorldShop enables users to edit scenes in autoregressive models without additional training, achieving high success rates. This approach allows for various modifications like object replacement and insertion.",
+    "sections": [
+      {
+        "heading": "Scene editing and video generation",
+        "paragraphs": [
+          {
+            "text": "WorldShop introduces a training-free framework for scene editing in autoregressive world models. It allows users to make persistent modifications during exploration, achieving 97.0% local and 99.0% global edit success rates, significantly outperforming the strongest baseline (1). VideoGEAR evaluates video generation models based on their adherence to algebraic laws, revealing low operational accuracy despite high visual quality (2). WorldGPT enhances video synthesis by improving text and hand preservation, achieving significant accuracy improvements over previous models (4). Similarly, World2Code combines video diffusion with executable code to enhance interactive 3D world generation, showing qualitative improvements in user interaction (9). DreamTamer enhances action-conditioned world models, improving prediction reliability and success recall (10). RetakeBench introduces a benchmark for evaluating camera redirection in dynamic videos, highlighting discrepancies in performance assessment (11). PHYSCAST offers a neural simulation framework for rigid bodies, achieving 100 times greater accuracy and 300 times faster performance than existing methods (3). SocietyFold enhances social simulations with a novel social world model, achieving significant reductions in prediction error (5). Uspace integrates spatial reasoning and 3D reconstruction in a single framework, achieving state-of-the-art performance in pose estimation and depth processing (6). RGBX-SR enhances low-resolution intrinsic maps using high-resolution RGB images, achieving significant improvements in fine structure recovery (7). PixRenderer introduces a VAE-free renderer that achieves photorealistic output with improved efficiency (8). Kimodo presents a kinematic motion diffusion model for high-quality human motion generation (17). Lastly, ml-sharp from Apple AIML Research offers a method for real-time sharp monocular view synthesis, enhancing image quality significantly (18).",
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              17,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Models, methods and tools",
+        "paragraphs": [
+          {
+            "text": "Knowledge Distillation as Conditional Generation — The paper introduces Conditional Generation for Knowledge Distillation (CondKD), which reformulates knowledge distillation as a conditional generative problem, allowing for better modeling of teacher-student representation relationships.",
+            "refs": [
+              12
+            ]
+          },
+          {
+            "text": "What Drives On-Policy Self-Distillation? From Privileged Information to Epistemic Contrast — The paper introduces Epistemic Contrastive Self-Distillation (EpiC), a novel approach that enhances reasoning capabilities in large language models by leveraging the Epistemic Contrast Law, which posits that the difference in reflection levels between teacher and student models predicts student performance.",
+            "refs": [
+              13
+            ]
+          },
+          {
+            "text": "The 2KB Token — The paper introduces a novel approach to long-context LLM inference by compressing the keys and values of all layers into a shared 2 KB int4 code, achieving a 64-72x reduction in memory usage without approximation.",
+            "refs": [
+              14
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal learning",
+        "paragraphs": [
+          {
+            "text": "SpaceNeXt introduces a novel framework that enhances spatial understanding by ensuring language-geometry consistency through instance identification and 3D observation integration.",
+            "refs": [
+              15
+            ]
+          },
+          {
+            "text": "SingVL introduces a unified multimodal model that enhances general capabilities while integrating specialized skills in perception, reasoning, and cognition through a novel four-stage construction loop.",
+            "refs": [
+              16
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific modifications can users make with WorldShop?"
+      },
+      {
+        "ref": 2,
+        "question": "How does VideoGEAR evaluate adherence to algebraic laws?"
+      },
+      {
+        "ref": 10,
+        "question": "What improvements does DreamTamer bring to action-conditioned models?"
+      }
+    ]
+  }
+}
