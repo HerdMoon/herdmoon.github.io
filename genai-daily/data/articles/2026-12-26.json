@@ -1,0 +1,89 @@
+{
+  "fingerprint": "051a89763a9a08d4e76708f4640170cbca218179bd3a946af1dd86eee792b679",
+  "article": {
+    "headline": "StreamFork and DaCapo improve video processing efficiency",
+    "lead": "Recent methods enhance video reasoning and character replacement, achieving significant efficiency gains. StreamFork reduces computational costs while DaCapo enables real-time character replacement in longer videos.",
+    "sections": [
+      {
+        "heading": "Video reasoning and character replacement",
+        "paragraphs": [
+          {
+            "text": "StreamFork introduces a dual-system framework for parallel streaming video reasoning. It reduces the computational cost of generating responses, achieving a 41.4% to 99.4% reduction in calls to the OneStreamer-4B model. This method also improves first-alert accuracy on OmniMMI-PA from 50.5% to 64.0% and enhances service efficiency by cutting update service time by 3.53 times (1). \n\nDaCapo presents an end-to-end framework for real-time character replacement in minute-scale videos. It overcomes limitations of existing methods that typically handle only short clips. By utilizing a mask-free and pose-free design, DaCapo achieves real-time 768p video generation while maintaining motion, lighting, and lip sync (2). This approach enhances scalability and efficiency in character replacement tasks.",
+            "refs": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "3D scene segmentation and video diffusion",
+        "paragraphs": [
+          {
+            "text": "Group-Splat offers a novel method for 3D scene segmentation, improving instance label consistency by quantizing Gaussian feature vectors to a learnable codebook. This approach mitigates issues from conflicting supervision and reduces pixel feature degradation during rendering, achieving state-of-the-art performance (3). \n\nAXEL introduces a dual-branch attention mechanism for efficient video diffusion. It achieves near-linear computational costs while maintaining high generation quality, offering up to a 92× speedup in end-to-end denoising compared to dense-attention baselines (4).",
+            "refs": [
+              3,
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "World models and multimodal evaluations",
+        "paragraphs": [
+          {
+            "text": "Strongly Language-Centric Causal World Models emphasize a language-centric design that enhances rollout stability and memory in video generation. This approach integrates language models more deeply into the video generation process, leading to more coherent outputs (5). \n\nA controlled comparison shows that world action models (WAMs) outperform vision-language-action models (VLAs) on 62 of 114 tasks, particularly benefiting from video supervision (8). \n\nPhysBarrier-WM enhances GPU-parallel controllers for contact-rich manipulation, achieving speeds 15.03x to 3,329.8x faster than existing methods while maintaining a high out-of-distribution safe success rate (9).",
+            "refs": [
+              5,
+              8,
+              9
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Applications and optimization techniques",
+        "paragraphs": [
+          {
+            "text": "BambooSR presents a method for super-resolving dark matter detection, enhancing position-reconstruction resolution by 39.6% using a physics-aware implicit neural representation (10). \n\nNesterov Policy Optimization (NPO) stabilizes learning in large language models by using a Nesterov-updated anchor policy. This method shows significant improvements in task accuracy and prevents accuracy collapse during training (11).",
+            "refs": [
+              10,
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal learning",
+        "paragraphs": [
+          {
+            "text": "The paper introduces Disease Foundation, a vision-language model specifically designed for medical imaging that improves disease detection and localization by learning directly from radiology reports without the need for disease segmentation masks.",
+            "refs": [
+              6
+            ]
+          },
+          {
+            "text": "Rethinking Scene Graphs in the Foundation Model Era — This survey critically evaluates the role of scene graphs in the context of multimodal foundation models, highlighting their utility in reasoning and acting across various modalities, including images, text, and videos.",
+            "refs": [
+              7
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What specific techniques does StreamFork use to reduce computational costs?"
+      },
+      {
+        "ref": 2,
+        "question": "How does DaCapo maintain motion and lip sync during character replacement?"
+      },
+      {
+        "ref": 4,
+        "question": "What innovations contribute to AXEL's speedup in video diffusion?"
+      }
+    ]
+  }
+}
