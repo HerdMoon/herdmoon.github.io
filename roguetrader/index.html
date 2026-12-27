@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.2438c0ef3bf15f52.js">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.62c0f76957b8e105.js">
 <style>
 :root{color-scheme:dark;--bg:#0c151b;--paper:#101a21;--line:#29373d;--hair:#243038;--fg:#ebede8;--gold:#e6c78c;--faint:#95a6ac;--dim:#82949c;--tint:#1c292f;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--mono:Consolas,monospace;--left:clamp(218px,17.7vw,280px);--right:clamp(304px,23.5vw,382px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#34434a transparent}
@@ -863,6 +863,26 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
 #rtLoad progress::-webkit-progress-bar{background:#2d4147}#rtLoad progress::-webkit-progress-value{background:#d3ad70}
 #rtLoad button{padding:8px 24px;border:1px solid #997748;border-radius:5px;color:#f0ce98}
 #rtLoad button[hidden]{display:none}</style><style>
+.wayCard{margin:6px 0 9px}.wayPhase,.waySwitch,.wayKeys,.wayTools,.wayActive,.wayNext,.waySource,.wayStops,.wayTop,.wayLegend{display:flex;gap:6px;align-items:center}
+.wayPhase{justify-content:space-between;font-size:13px;color:#f4d297;padding:1px 0 7px}.wayPhase button,.wayQuiet,.wayActive button,.waySource button{color:#a0dfda;white-space:nowrap;font-size:12px}
+.waySwitch{padding:2px 0 4px}.waySwitch button,.wayTools button,.wayNext button,.wayTop button,.waySwitch select,#wayDialog select{border:1px solid #35515b;border-radius:4px;background:#10262e;color:#d9e8ea;font-size:12px;padding:6px 9px;cursor:pointer}
+.waySwitch button{font-size:19px;padding:3px 9px}.waySwitch select,#wayDialog select{min-width:0;width:100%;color:#ebd7ae;text-overflow:ellipsis;font-size:13px;height:34px}.waySwitch select option,#wayDialog select option{background:#10232a}
+.wayKeys,.wayStops,.wayLegend,.waySource{flex-wrap:wrap}.wayKeys{margin:9px 0 6px}.wayKey{display:inline-flex;align-items:center;gap:7px;border:1px solid #376061;color:#a9e6df;background:#112f32;border-radius:4px;padding:5px 9px;font-size:12px;text-align:left}.wayKey span{opacity:.75;font-size:11px}.wayKey.picked,.wayKey:hover{border-color:#d6af70;color:#f4d8a0}
+.wayMap{position:relative;height:clamp(215px,32vh,395px);overflow:hidden;background:radial-gradient(ellipse,#112b2d,#07141a)}
+.wayMap #rtMini,#wayLarge{width:100%;height:100%;display:block;cursor:pointer}
+.wayName,.wayTools{position:absolute;z-index:1}.wayName{bottom:5px;left:9px;font-size:12px;color:#b5d8d9;background:#091a20d9;padding:1px 6px;pointer-events:none}.wayTools{right:7px;top:6px}.wayTools button{padding:4px 7px;display:inline-flex;align-items:center;gap:4px;background:#10252cee}
+.wayActive{border-top:1px solid #30464b;padding:11px 10px;gap:8px;background:#14272c;font-size:13px;line-height:1.45}.wayActive b{flex:1;color:#f2e5ca;overflow-wrap:anywhere}.wayTag{color:var(--ink);font-size:11px;white-space:nowrap}.wayStops{padding:9px 10px 2px;gap:6px}.wayStop,#wayList i{min-width:26px;height:26px;border:1px solid color-mix(in srgb,var(--ink),transparent 55%);border-radius:50%;font:600 12px/1.1 "Segoe UI",sans-serif;display:grid;place-items:center;color:var(--ink);background:#0b1d24}
+.wayStop.active,.wayStop:hover,#wayList .active i{background:var(--ink);color:#0a212b}.wayNext{padding:9px;justify-content:space-between}.wayNext button{padding:5px 7px}.wayNext button:disabled{opacity:.42}.waySource{padding:4px 0 5px;gap:9px}.waySource summary{font-size:12px;color:#e5ca95;cursor:pointer}.waySource details[open]{width:100%}.waySource a{color:#c4e1df;font-size:12px;text-decoration:none}
+.wayExtras p,#wayDialog p{font-size:13px;line-height:1.68;color:#c7d9dc;margin:6px 0 9px}.wayLegend{gap:10px;color:#aec1c5;font-size:12px}.wayLegend span:before{content:"";display:inline-block;background:var(--ink);margin-right:5px;width:7px;height:7px;border-radius:50%}.wayGuide{font-size:12px;color:#96afb8;line-height:1.65;margin:7px 0 14px}
+#wayDialog{width:min(1480px,96vw);height:90dvh;background:#0d1c24;color:#e2ebee;padding:0;border:1px solid #446069;border-radius:8px;max-width:none;max-height:none;margin:auto;overflow:hidden}
+#wayDialog::backdrop{background:#02090dcf}.wayTop{height:53px;border-bottom:1px solid #334953;padding:8px 14px}.wayTop b{color:#f4d69a;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.wayTop button{white-space:nowrap}
+.wayBody{height:calc(100% - 53px);display:grid;grid-template-columns:1fr min(350px,36%)}.wayBigMap{min-width:0;min-height:0;background:radial-gradient(ellipse,#102d2c,#071219);overflow:hidden}#wayLarge{cursor:grab;touch-action:none}#wayLarge:active{cursor:grabbing}.wayBody aside{overflow:auto;padding:14px;border-left:1px solid #324952}.wayBody h3{font-size:16px;margin:12px 0;color:#f3d99d}
+#wayList{margin:6px 0;max-height:38vh;overflow:auto}#wayList button{display:flex;align-items:center;text-align:left;gap:10px;width:100%;color:#d4e1e4;padding:7px;border-bottom:1px solid #243b43;font-size:13px}#wayList span{flex:1}#wayList small{color:var(--ink)}#wayList .active,#wayList button:hover{background:#203943}
+@media(max-width:780px){.wayTop{gap:4px;padding:6px}.wayBody{grid-template-columns:100%;grid-template-rows:50% 50%}.wayTop button{padding:6px}.wayTop b{font-size:13px}.wayBody aside{border:0;border-top:1px solid #34505b;padding:9px}.wayMap{height:310px}.wayStop{min-width:32px;height:32px}.wayKey{min-height:34px}.wayPhase button{padding:5px}.wayKeys{gap:8px}}
+#wayPhone{display:none}
+@media(max-width:780px){body.reading:not(:has(dialog[open],#xPanel:not([hidden]),#rtOverlay:not([hidden]),#rtNav.open)) #wayPhone{display:block;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:27;background:#143538;color:#ffe8b2;border:1px solid #617e78;border-radius:20px;padding:10px 15px;font-size:13px;box-shadow:0 4px 15px #0008}}
+</style>
+<style>
 .neocard,.neobar,#neoBrowser{--teal:#9ed2c6;--quiet:#98afb9;--frame:#34504f;text-align:left;font:14px/1.78 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;color:#dae3e2}
 .neocard{margin:10px 0 16px;padding:6px 14px 8px;background:linear-gradient(115deg,#192e31,#132127);border-left:3px solid #7bbdaf;scroll-margin-top:72px}
 .neolabel,.neobar,.neoh,.neoform{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;justify-content:space-between}
@@ -929,7 +949,7 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
 </div></div>
 <div id="xPanel" hidden><div id="xmodal" role="dialog" aria-modal="true" aria-label="游戏资料库"><div id="xbar"><button onclick="xBack()" id="xback">← 返回</button><button onclick="xShow('r0')">物品</button><button onclick="xShow('r1')">敌人</button><button onclick="xShow('r3')">对白</button><button onclick="xShow('r4')">商人</button><button id="xquit"  onclick="xHide()" aria-label="关闭资料页">关闭　✕</button></div><div id="xscroll"><div id="xcontent"></div></div></div></div><div id="dialog" hidden><article class="modal" role="dialog" aria-modal="true"><button class="circle" data-i="close" aria-label="关闭" onclick="modal(false)"></button><div id="modalcontent"></div></article></div>
 
-<div id="rtLoad" role="status"><small>WARHAMMER 40,000 · ROGUE TRADER</small><strong>行商浪人</strong><progress id="rtProgress" max="100" value="0"></progress><span id="rtMsg" aria-live="polite">正在读取攻略、地图与构筑数据…</span><button hidden id="rtRetry" onclick="location.reload()">重新加载</button><noscript>需要启用 JavaScript 才能使用本攻略。</noscript></div>
+<button type="button" id="wayPhone" class="gwSkip" onclick="if(!wayGroup())wayBack();wayOpen()">本步地图 ↗</button><div id="rtLoad" role="status"><small>WARHAMMER 40,000 · ROGUE TRADER</small><strong>行商浪人</strong><progress id="rtProgress" max="100" value="0"></progress><span id="rtMsg" aria-live="polite">正在读取攻略、地图与构筑数据…</span><button hidden id="rtRetry" onclick="location.reload()">重新加载</button><noscript>需要启用 JavaScript 才能使用本攻略。</noscript></div>
 <script>
 (async function(){
  const list=["assets/book.f4d1446a7360452a.json", "assets/builds.a691cb6669504582.json", "assets/library.fdd2ec8fcc9b3ea3.json", "assets/atlas-1.331f0a1d9830ebe5.json", "assets/atlas-2.88ba0ea82a627e96.json", "assets/atlas-3.0bea2032a355bbe5.json", "assets/dialogue-1.3cd059a303c12a64.json", "assets/dialogue-2.f1a33326da17ecde.json", "assets/dialogue-3.1123644da04074c6.json"],bar=document.getElementById('rtProgress'),msg=document.getElementById('rtMsg');
@@ -944,7 +964,7 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
  }));
  core.maps.maps=chunks.slice(0,3).flat();core.content=Object.assign(build,lib,{d:chunks.slice(3).flat()});
  window.RT_PAYLOAD=core;msg.textContent='正在整理地图和百科索引…';
- const script=document.createElement('script');script.src='assets/guide.2438c0ef3bf15f52.js';
+ const script=document.createElement('script');script.src='assets/guide.62c0f76957b8e105.js';
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.body.append(script)});
  if(!window.RT_READY)throw Error('Startup did not finish');
  document.getElementById('rtLoad').remove()
