@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.279a135d10169010.js">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.839fbee1eecf3dac.js">
 <style>
 :root{color-scheme:dark;--bg:#0c151b;--paper:#101a21;--line:#29373d;--hair:#243038;--fg:#ebede8;--gold:#e6c78c;--faint:#95a6ac;--dim:#82949c;--tint:#1c292f;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--mono:Consolas,monospace;--left:clamp(218px,17.7vw,280px);--right:clamp(304px,23.5vw,382px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#34434a transparent}
@@ -806,6 +806,56 @@ body.inLib{--reader:clamp(410px,42vw,830px);--rail:clamp(162px,13.4vw,242px);--l
 #lxDialog .fxStrip:last-child{margin-bottom:0;border-bottom:0;padding-bottom:0}
 @media(max-width:620px){#lxBody{padding:14px}#lxDialog .lxToolbar{padding:7px 10px;font-size:12px;gap:8px}#lxDialog .lxToolbar button{padding:7px 9px}#lxDialog #lxTitle{font-size:19px}#lxDialog .fxPanel{padding:12px}#lxDialog .lxDef{font-size:14px}}
 
+
+#rtText,#xcontent,#gwChooser{--gwSea:#98dacc;--gwGold:#f1cf92;--gwRose:#ecafa5;--gwQuest:#c6b4ef}
+#rtText button:is(.gwRef,.lxWord),#xcontent button.gwRef,#lxDialog button.lxWord{
+display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;white-space:normal;font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;letter-spacing:inherit;vertical-align:baseline;overflow-wrap:anywhere;cursor:pointer;color:var(--gwSea,#98dacc);text-decoration:underline dotted #568d8a;text-underline-offset:3px}
+#rtText button:is(.gw-i,.lxWord.buff),#xcontent button.gw-i,#lxDialog button.lxWord.buff{color:var(--gwGold,#f1cf92);text-decoration-color:#aa854d}
+#rtText button.gw-enemy,#xcontent button.gw-enemy{color:var(--gwRose);text-decoration-color:#b9756a}
+#rtText button:is(.gw-w,.gw-q),#xcontent button:is(.gw-w,.gw-q){color:var(--gwQuest);text-decoration-color:#8f7bb6}
+#rtText button.gw-many,#xcontent button.gw-many{color:#c6dbeb;text-decoration-style:dashed}
+#rtText button:is(.gwRef,.lxWord):is(:hover,:focus-visible),#xcontent button.gwRef:is(:hover,:focus-visible),#lxDialog button.lxWord:is(:hover,:focus-visible){background:#274849;color:white;text-decoration-style:solid}
+.gwHint{margin:8px 0 14px;color:#a4b8be;font-size:12px;line-height:1.8}
+.gwHint span{color:var(--gwSea)}.gwHint b{color:var(--gwGold);font-weight:500}.gwHint em{color:var(--gwRose);font-style:normal}.gwHint i{color:var(--gwQuest);font-style:normal}
+#rtText .gwLog{border:0;padding:2px 5px;background:transparent;font-size:12px;color:#a8c5ca;cursor:pointer}
+#rtText .gwLog:hover{color:#f3d59e}
+#rtText .xcompare .gwCompare{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 16px;padding:11px 0;border-top:1px solid #33474e;font:13px/1.8 "Microsoft YaHei UI",sans-serif;color:#d8dfde}
+.gwCompare>span{overflow-wrap:anywhere;min-width:0}
+.gwCompare>span+span{color:#e1c48e}
+#rtText .xcompare .gwInspect,#rtText .xcompare .xb{display:inline-block;width:auto;justify-self:start;color:#9addcf;font-size:12px;text-align:left;border:0;background:transparent;padding:3px 0;grid-column:1/-1;cursor:pointer}
+#rtText .xcompare .xb{color:#f2ce90}
+#rtText .xcompare .gwInspect:hover,#rtText .xcompare .xb:hover{text-decoration:underline}
+.gwBio,.gwQuest{margin:12px 0;padding:10px 14px;background:#142731;border:1px solid #334852;border-radius:6px;line-height:1.8;font-size:14px;overflow-wrap:anywhere}
+.gwBio summary,.gwQuest summary{cursor:pointer;color:#edd1a0}
+.gwQuest div{margin-top:8px}.gwQuest b{color:#98dacc;font-weight:500}
+#gwChooser{color:#dce7e5;background:#101e26;border:1px solid #53666a;border-radius:12px;box-shadow:0 22px 90px #000b;padding:0;box-sizing:border-box;margin:auto;width:min(550px,94vw);max-height:85dvh;overflow:hidden;font-size:15px}
+#gwChooser[open]{display:flex;flex-direction:column}
+#gwChooser::backdrop{background:#030c14bd}
+.gwBar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #384f58;flex:none}
+.gwBar b{color:#eed5a1}.gwBar button{padding:7px 12px;background:#19313b;border:1px solid #45646a;border-radius:5px;color:#cee0e1}
+.gwList{overflow:auto;overscroll-behavior:contain;min-height:0;padding:4px 10px 12px}
+.gwList button{width:100%;padding:12px;border:0;border-bottom:1px solid #30434c;text-align:left;display:block;color:#9fd8cf;background:none;overflow-wrap:anywhere;line-height:1.7;font-size:14px}
+.gwList button:hover{background:#1a3740}.gwList button small{display:block;color:#afc0c7;font-size:12px}
+.gwCheck{margin:0 0 16px;border-left:2px solid #d1ad68;background:#192e35;padding:10px 13px;font-size:14px}
+.gwCheck b{color:#edd399}
+@media(max-width:660px){#rtText .xcompare .gwCompare{grid-template-columns:1fr}.gwHint{font-size:12px}#gwChooser{max-height:82dvh}}
+
+.gwObj{display:inline-block;padding:0 3px;vertical-align:super;font-size:10px;line-height:1.15}#rtText .gwObj button.gwRef,#xcontent .gwObj button.gwRef{padding:1px 3px;border:1px solid #665c81;border-radius:3px;background:#27273a;text-decoration:none}
+#rtText h1 button.gwRef{color:inherit;text-decoration-color:#649491}
+#rtText h1 button.gwRef:hover{background:#233c42}
+#rtText details.rtQuest .xrow{margin:10px 0}
+#rtText .xcap button.gwRef{color:inherit}
+#rtText .xcap button.gwRef:hover{color:#f7e6c8}
+#rtText .xcompare .gwCompare>span button{cursor:pointer}
+#detail button:is(.gwRef,.lxWord){display:inline;font:inherit;padding:0;color:#99ded2;line-height:inherit;border:0;white-space:normal;text-align:inherit;text-decoration:underline dotted #588c84;text-underline-offset:3px;cursor:pointer;background:none}
+#detail .gwRef.gw-enemy{color:#e9ada1}#detail .gwRef.gw-i,#detail .lxWord.buff{color:#edc684}
+#detail .gwRef.gw-w,#detail .gwRef.gw-q{color:#c2b4f0}
+#detail button:is(.gwRef,.lxWord):hover{color:white;background:#1e3b41}
+.gwFoes summary{cursor:pointer;color:#e4b4a2;font-size:13px}
+.gwFoes[open]{flex-basis:100%}
+.gwPair{display:inline-flex;gap:3px;align-items:center;flex-wrap:wrap}
+.gwPair .xb:last-child{font-size:12px;color:#9ec9c5}
+
 #rtLoad{position:fixed;inset:0;z-index:2147483646;display:grid;place-content:center;justify-items:center;gap:16px;background:radial-gradient(ellipse at 50% 25%,#1a2a33,#0b131a 70%);font:14px/1.65 system-ui;color:#b0c4ca;text-align:center;padding:18px}
 #rtLoad strong{color:#e8c890;letter-spacing:.24em;font:600 32px/1.4 var(--serif);letter-spacing:.2em}
 #rtLoad small{letter-spacing:.22em;font-size:11px;color:#86c9c0}
@@ -876,7 +926,7 @@ body.inLib{--reader:clamp(410px,42vw,830px);--rail:clamp(162px,13.4vw,242px);--l
  }));
  core.maps.maps=chunks.slice(0,3).flat();core.content=Object.assign(build,lib,{d:chunks.slice(3).flat()});
  window.RT_PAYLOAD=core;msg.textContent='正在整理地图和百科索引…';
- const script=document.createElement('script');script.src='assets/guide.279a135d10169010.js';
+ const script=document.createElement('script');script.src='assets/guide.839fbee1eecf3dac.js';
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.body.append(script)});
  if(!window.RT_READY)throw Error('Startup did not finish');
  document.getElementById('rtLoad').remove()
