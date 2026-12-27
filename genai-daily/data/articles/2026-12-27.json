@@ -1,0 +1,56 @@
+{
+  "fingerprint": "b347f90c8456a3ca5350b179e6cc98fb8006c71cc6e859c56c036e7a5816ab4b",
+  "article": {
+    "headline": "PixRenderer offers efficient photorealistic video generation",
+    "lead": "PixRenderer achieves faster and more memory-efficient video rendering without sacrificing quality. Meanwhile, W-WAM outperforms Q-VLA in a controlled comparison, especially with video supervision, and the AI pose gallery provides extensive resources for character design.",
+    "sections": [
+      {
+        "heading": "Efficient video generation with PixRenderer",
+        "paragraphs": [
+          {
+            "text": "PixRenderer introduces a VAE-free streaming generative renderer that enhances efficiency and controllability in photorealistic video generation. It achieves twice the speed and nearly half the peak memory usage compared to traditional 3D VAE-based models, while maintaining the same quality. The method utilizes a Feature-Coupled Streaming Decoder and VAE-Free In-Context Structure Conditioning, reaching real-time performance at 25.65 FPS on dual GPUs. It also outperforms similar-sized streaming renderers in rendering quality and geometry-conflict management.",
+            "refs": [
+              1
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "W-WAM's performance in action modeling",
+        "paragraphs": [
+          {
+            "text": "In a controlled comparison, the world action model (W-WAM) outperforms vision-language-action models (Q-VLA) on 62 of 114 tasks across multiple benchmarks. W-WAM achieves a higher overall success rate, with performance improving significantly with video supervision, increasing success rates by 10.65-16.00 percentage points. It also shows enhanced robustness under perturbations. The study emphasizes the design choice of using independent action experts and comparable pretrained backbones.",
+            "refs": [
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "AI resources for character design",
+        "paragraphs": [
+          {
+            "text": "The repository \"anhao/ai-pose-gallery-zh\" offers an open-source AI Character Reference Workbench. It features a 4-in-1 gallery with 1,000 original character sheets, including 3-view and outfit breakdowns, along with pose depth and portrait capabilities. This resource supports multiple AI models and is designed as a ComfyUI plugin, facilitating access to character design resources for generative modeling tasks.",
+            "refs": [
+              3
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What are the specific advantages of the Feature-Coupled Streaming Decoder?"
+      },
+      {
+        "ref": 2,
+        "question": "How does video supervision affect W-WAM's performance?"
+      },
+      {
+        "ref": 3,
+        "question": "What AI models are compatible with the character reference workbench?"
+      }
+    ]
+  }
+}
