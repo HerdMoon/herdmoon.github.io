@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.62c0f76957b8e105.js">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.e81edd238ddca304.js">
 <style>
 :root{color-scheme:dark;--bg:#0c151b;--paper:#101a21;--line:#29373d;--hair:#243038;--fg:#ebede8;--gold:#e6c78c;--faint:#95a6ac;--dim:#82949c;--tint:#1c292f;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--mono:Consolas,monospace;--left:clamp(218px,17.7vw,280px);--right:clamp(304px,23.5vw,382px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#34434a transparent}
@@ -883,6 +883,58 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
 @media(max-width:780px){body.reading:not(:has(dialog[open],#xPanel:not([hidden]),#rtOverlay:not([hidden]),#rtNav.open)) #wayPhone{display:block;position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:27;background:#143538;color:#ffe8b2;border:1px solid #617e78;border-radius:20px;padding:10px 15px;font-size:13px;box-shadow:0 4px 15px #0008}}
 </style>
 <style>
+#rsPanel,.rsStrip,.rsCards,.rsGate,.rsRow{font:14px/1.65 "Microsoft YaHei UI","Microsoft YaHei",sans-serif;color:#d8e8e7;letter-spacing:.01em;text-align:left;overflow-wrap:anywhere}
+#rsPanel{box-sizing:border-box;width:min(840px,96vw);height:min(846px,91dvh);padding:0;background:#0b191f;border:1px solid #506665;color:#dae7e4;box-shadow:0 24px 96px #000b;overscroll-behavior:contain;margin:auto;border-radius:7px;color-scheme:dark}
+#rsPanel[open]{display:flex;flex-direction:column}
+#rsPanel::backdrop{background:#020b11c9;backdrop-filter:blur(3px)}
+#rsPanel *{box-sizing:border-box}
+#rsPanel h2,#rsPanel h3{font-family:"Songti SC",SimSun,serif;letter-spacing:.04em;color:#f2d99f;margin:2px 0 0;font-weight:700;line-height:1.38}
+#rsPanel h2{font-size:23px}#rsPanel h3{font-size:18px;margin:23px 0 12px}
+#rsPanel p,.rsCards p{margin:5px 0}
+.rsTop,#rsPanel nav,.rsSummary,.rsStrip,.rsLine,.rsMetric,.rsRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.rsRow:empty,.rsMute:empty{display:none}
+.rsTop,#rsPanel nav{padding:15px 24px;background:#12252c;border-bottom:1px solid #344348;justify-content:space-between}
+.rsTop>div,.rsLine>div:first-child{flex:1;min-width:0}
+#rsPanel nav{padding:5px 20px;gap:3px;justify-content:flex-start}
+#rsPanel nav button{border:1px solid transparent;background:none}
+#rsPanel nav .rPrime{color:#ffde91;border-bottom-color:#ffcf76}
+.rsScroll{flex:1;overflow-y:auto;padding:14px 24px 28px;scrollbar-color:#506465 #0c1b21}
+.rsSummary{justify-content:space-between;color:#e9d3a2;margin:0 0 10px}
+.rsStrip,.rsGate,.rsCards{border:1px solid #365354;background:#10252a;margin:12px 0;padding:10px 13px;border-radius:4px}
+.rsStrip i{flex:1}
+.rsCards{padding:1px 14px}
+.rsGate,.rsNotice{border-left:3px solid #d7a863;background:#28251ead;color:#f5da9e}
+.rsNotice{padding:10px 14px;margin:5px 0 12px}
+.rsMute,.rsTop small,.rsLine small,.rsMetric small{font-size:13px;color:#b1c4c4;line-height:1.75;margin:4px 0;white-space:normal}
+.rsLine{padding:13px 0;border-bottom:1px solid #294048}
+.rsLine:last-child{border-bottom:none}
+.rsLine small{display:block;margin:0 0 2px;color:#8fcbc8}
+.rsLine strong,.rsOpt strong,.rsEvidence strong{font-size:15px;color:#f4dca8}
+.rsLine .rsRow{max-width:100%;margin:0}
+.rsRow{margin:8px 0}
+button.rb,#rsPanel button.rb{cursor:pointer;border:1px solid #3a5e62;color:#b8e8e5;background:#112a30;padding:6px 10px;font:inherit;font-size:13px;line-height:1.55;border-radius:4px;letter-spacing:.01em;min-height:32px;white-space:normal;overflow-wrap:anywhere;transition:background .12s}
+button.rb.rPrime,#rsPanel button.rb.rPrime,#rsLaunch{color:#f5d296;background:#392f20;border-color:#826a41}
+button.rb.rDanger,#rsPanel .rDanger,#rsPanel .rsLoss{color:#ffb094}
+button.rb.rMute{color:#b2c4c6;background:#182126}
+button.rb:hover,#rsPanel button.rb:hover,#rsLaunch:hover{background:#285055;color:#fff}
+#rsPanel button:focus-visible,.rb:focus-visible{outline:2px solid #ffda85;outline-offset:2px}
+#rsPanel input,#rsPanel select{border:1px solid #40646b;border-radius:4px;padding:9px;font:inherit;background:#0a171c;color:#dfefef;max-width:100%;min-width:0}
+.rsFilter{display:flex;gap:7px;position:sticky;top:-14px;background:#0b191f;padding:10px 0}
+.rsFilter input{flex:1}.rsFilter select{max-width:37%!important}
+.rsMetric{padding:8px 0;border-bottom:1px solid #254045}.rsMetric input{width:90px}.rsMetric b{margin-left:auto;color:#eac781}
+.rsOpt,.rsEvidence{padding:13px 16px;background:#12262c;border:1px solid #32494e;margin:10px 0;border-radius:5px}
+.rsOpt.picked{border-color:#bf9e60}
+.rsOpt button{margin-top:6px}
+#rsPanel article+article{border-top:1px solid #365156}
+#rsPanel .rsEvidence article{padding:12px 0}
+#rsPanel code{font:12px/1.4 Consolas,monospace;color:#93b0b5;white-space:normal}
+#rsPanel summary{cursor:pointer;color:#acdada}#rsPanel ol{padding-left:23px}
+#rsLaunch{padding:5px 8px;white-space:nowrap;border:1px solid #826a41;border-radius:3px;font-size:13px}
+.rsOff .xcap{opacity:.68}.rsOff>.xbody{display:none}
+@media(max-width:1060px){#rsLaunch{display:none}}
+@media(max-width:620px){#rsPanel{height:96dvh;width:97vw;max-height:96dvh;max-width:97vw}.rsTop{padding:10px 12px}.rsScroll{padding:10px 13px 24px}#rsPanel h2{font-size:20px}#rsPanel nav{padding:4px 8px;gap:1px}#rsPanel nav button.rb{font-size:12px;padding:6px 5px}#rsPanel .rsLine>div:first-child,.rsCards .rsLine>div:first-child{min-width:54%}.rsMetric{gap:4px}.rsMetric input{width:63px}.rsStrip i{display:none}.rsFilter{top:-10px}.rsTop small{font-size:11px}.rsRow{gap:5px}}
+</style>
+<style>
 .neocard,.neobar,#neoBrowser{--teal:#9ed2c6;--quiet:#98afb9;--frame:#34504f;text-align:left;font:14px/1.78 system-ui,"Microsoft YaHei",sans-serif;overflow-wrap:anywhere;color:#dae3e2}
 .neocard{margin:10px 0 16px;padding:6px 14px 8px;background:linear-gradient(115deg,#192e31,#132127);border-left:3px solid #7bbdaf;scroll-margin-top:72px}
 .neolabel,.neobar,.neoh,.neoform{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;justify-content:space-between}
@@ -922,7 +974,7 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
  <button id="rtMenu" aria-label="章节目录" data-i="menu" onclick="rtNav(true)"></button>
  <div class="logo row" id="rtLogo"></div>
  <div class="grow"></div>
- <button id="routeLaunch" onclick="xShow('r8')">路线<span>任务</span></button><button id="acLaunch" onclick="xShow('r6')">构筑</button><button id="warLaunch" onclick="xShow('r7')">战斗<span>手册</span></button><button id="pzlaunch" class="row" onclick="xShow('r5')">解谜<span>手册</span></button><button id="xlaunch" class="row" onclick="xShow('r0')"><i data-i="search"></i>资料库</button>
+ <button id="rsLaunch" onclick="rsOpen('choices')">本周目路线</button><button id="routeLaunch" onclick="xShow('r8')">路线<span>任务</span></button><button id="acLaunch" onclick="xShow('r6')">构筑</button><button id="warLaunch" onclick="xShow('r7')">战斗<span>手册</span></button><button id="pzlaunch" class="row" onclick="xShow('r5')">解谜<span>手册</span></button><button id="xlaunch" class="row" onclick="xShow('r0')"><i data-i="search"></i>资料库</button>
  <button id="rtRev"  class="row" onclick="rtVersion()"><i class="online"></i><span>版本核对</span><b>1.7.2</b></button>
  <button class="row" id="rtAtlas" onclick="rtOpen(rtMapId)"><i data-i="map"></i>地图图鉴</button>
 </div>
@@ -949,7 +1001,7 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
 </div></div>
 <div id="xPanel" hidden><div id="xmodal" role="dialog" aria-modal="true" aria-label="游戏资料库"><div id="xbar"><button onclick="xBack()" id="xback">← 返回</button><button onclick="xShow('r0')">物品</button><button onclick="xShow('r1')">敌人</button><button onclick="xShow('r3')">对白</button><button onclick="xShow('r4')">商人</button><button id="xquit"  onclick="xHide()" aria-label="关闭资料页">关闭　✕</button></div><div id="xscroll"><div id="xcontent"></div></div></div></div><div id="dialog" hidden><article class="modal" role="dialog" aria-modal="true"><button class="circle" data-i="close" aria-label="关闭" onclick="modal(false)"></button><div id="modalcontent"></div></article></div>
 
-<button type="button" id="wayPhone" class="gwSkip" onclick="if(!wayGroup())wayBack();wayOpen()">本步地图 ↗</button><div id="rtLoad" role="status"><small>WARHAMMER 40,000 · ROGUE TRADER</small><strong>行商浪人</strong><progress id="rtProgress" max="100" value="0"></progress><span id="rtMsg" aria-live="polite">正在读取攻略、地图与构筑数据…</span><button hidden id="rtRetry" onclick="location.reload()">重新加载</button><noscript>需要启用 JavaScript 才能使用本攻略。</noscript></div>
+<button type="button" id="wayPhone" class="gwSkip" onclick="if(!wayGroup())wayBack();if(wayGroup())wayOpen();else rsOpen()">本步地图 ↗</button><div id="rtLoad" role="status"><small>WARHAMMER 40,000 · ROGUE TRADER</small><strong>行商浪人</strong><progress id="rtProgress" max="100" value="0"></progress><span id="rtMsg" aria-live="polite">正在读取攻略、地图与构筑数据…</span><button hidden id="rtRetry" onclick="location.reload()">重新加载</button><noscript>需要启用 JavaScript 才能使用本攻略。</noscript></div>
 <script>
 (async function(){
  const list=["assets/book.f4d1446a7360452a.json", "assets/builds.a691cb6669504582.json", "assets/library.fdd2ec8fcc9b3ea3.json", "assets/atlas-1.331f0a1d9830ebe5.json", "assets/atlas-2.88ba0ea82a627e96.json", "assets/atlas-3.0bea2032a355bbe5.json", "assets/dialogue-1.3cd059a303c12a64.json", "assets/dialogue-2.f1a33326da17ecde.json", "assets/dialogue-3.1123644da04074c6.json"],bar=document.getElementById('rtProgress'),msg=document.getElementById('rtMsg');
@@ -964,7 +1016,7 @@ display:inline;min-height:0;min-width:0;width:auto;max-width:100%;height:auto;ma
  }));
  core.maps.maps=chunks.slice(0,3).flat();core.content=Object.assign(build,lib,{d:chunks.slice(3).flat()});
  window.RT_PAYLOAD=core;msg.textContent='正在整理地图和百科索引…';
- const script=document.createElement('script');script.src='assets/guide.62c0f76957b8e105.js';
+ const script=document.createElement('script');script.src='assets/guide.e81edd238ddca304.js';
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.body.append(script)});
  if(!window.RT_READY)throw Error('Startup did not finish');
  document.getElementById('rtLoad').remove()
