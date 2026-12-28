@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑百科，查看角色来源与双向关系图，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.1f5c3148a72ad99b.js">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑百科，查看角色来源与双向关系图，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.f20524e00a6f4a41.js">
 <style>
 :root{color-scheme:dark;--bg:#0c151b;--paper:#101a21;--line:#29373d;--hair:#243038;--fg:#ebede8;--gold:#e6c78c;--faint:#95a6ac;--dim:#82949c;--tint:#1c292f;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--mono:Consolas,monospace;--left:clamp(218px,17.7vw,280px);--right:clamp(304px,23.5vw,382px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#34434a transparent}
@@ -1032,6 +1032,36 @@ button.rb:hover,#rsPanel button.rb:hover,#rsLaunch:hover{background:#285055;colo
 @media(max-width:980px){#cxWrap .cxTab em,.cxHelp span{display:none}.cxBranch{display:grid;grid-template-columns:minmax(0,1fr);gap:1px}#cxWrap .cxArc{padding:2px}.cxBranch .cxNode small{display:block!important;font-size:10px!important}#cxWrap .cxTab{gap:5px}.cxMap{grid-template-columns:minmax(0,1fr) 4% minmax(0,21%) 4% minmax(0,1fr)}}
 @media(max-width:820px){#cxWrap .fbBook{grid-template-columns:100%}#cxWrap .cxTab strong{font-size:15px}.cxMob{display:inline-block}#cxWrap .cxTab b{font-size:14px}#cxWrap .cxHelp{padding:6px 9px}.cxInner{padding:10px 13px 58px}#cxWrap .cxTab{padding:10px}.cxPeople{grid-template-columns:1fr 1fr}#cxWrap .cxTab{justify-content:center}.cxMap{min-height:205px}}
 @media(max-width:560px){#cxWrap .cxTab{display:block;padding:5px 2px;text-align:center}#cxWrap .cxTab strong{display:block;font-size:13px}#cxWrap .cxTab b{font-size:13px}.cxMap{display:flex;flex-direction:column;gap:4px;padding:9px}.cxMap svg{display:none}.cxBranches{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cxBranches>:only-child{grid-column:1/-1}.cxRoot{margin:8px 0 0;align-self:stretch;flex-direction:row;justify-content:center;padding:7px;position:relative}.cxRoot:before,.cxRoot:after{content:'↓';color:#edc57c;position:absolute;left:49%;top:-21px}.cxRoot:after{top:auto;bottom:-17px}.cxRoot .fbIcon,.cxRoot .libArt{height:30px;width:30px;flex:0 0 30px}.cxNav{gap:12px}#cxWrap .cxNav .cxBtn{font-size:14px}.cxGraphTools select{max-width:36%!important}#cxWrap .cxPeople b{font-size:12px}#cxWrap .cxPeople small{font-size:11px}.cxRecord{grid-template-columns:1fr auto}.cxRecord span{grid-row:2;grid-column:1/-1}.cxRoot strong{font-size:14px}.cxHeader{gap:10px}#xPanel.fbMode #cxWrap .cxHeader h2{font-size:21px}.cxPeople img,.cxPeople .fbFace{width:28px;height:30px;flex-basis:28px}.cxIntro{font-size:13px}}
+
+#cxWrap.auOn>#cxViews,#cxWrap.auOn>.fbBook{display:none!important}
+#cxWrap .auLink{padding:6px 15px;color:var(--cx-g);font-weight:600;background:#263337;border-right:1px solid var(--cx-b)}
+#cxWrap .auLink small{display:block;font-size:11px}
+#auPage{display:flex;flex-direction:column;min-height:0;flex:1}
+.auTop,.auGroups,.auSources{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.auTop{padding:16px 24px 12px}.auTop b{font:600 23px var(--serif);color:var(--cx-g);margin-right:15px}
+.auGroups{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;border-block:1px solid var(--cx-b);background:var(--cx-b)}
+#cxWrap .auGroups button{background:#10202b;color:#bccdd6;display:flex;align-items:center;gap:10px;justify-content:center;padding:10px 0}
+#cxWrap .auGroups button span{font:21px Georgia;color:var(--cx-g)}
+#cxWrap .auGroups button.on,#cxWrap .auGroups button:hover{box-shadow:inset 0 -2px var(--cx-a);background:#1c373b;color:var(--cx-a)}
+.auBody{display:grid;grid-template-columns:clamp(338px,30vw,464px) minmax(0,1fr);flex:1;min-height:0}
+.auSide{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--cx-b);background:#0e1b24;min-width:0}
+.auFind{padding:14px 16px 10px;border-bottom:1px solid var(--cx-b)}.auFind small{display:block;margin-top:8px}.auFind .cxControls{grid-template-columns:1fr 1fr!important}
+#auRows,#auDetail{overflow:auto;min-height:0;scrollbar-color:#4b646e #0e1b23}
+#auRows{flex:1}#cxWrap .auRow{width:100%;display:flex;align-items:center;gap:11px;padding:11px 14px;border-bottom:1px solid #20343e;color:#d1dfe4}
+#cxWrap .auRow span{min-width:0;flex:1}#cxWrap .auRow strong{font-size:15px;display:block;font-weight:500;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}#cxWrap .auRow.pos em{color:var(--cx-a)}
+#cxWrap .auRow.sel,#cxWrap .auRow:hover{background:#203940;box-shadow:inset 3px 0 var(--cx-g)}
+#cxWrap .auRow .fbIcon{flex:0 0 36px;width:36px;height:36px}#cxWrap .auRow small{display:block}
+#auDetail{background:radial-gradient(ellipse at top right,#21363b 0%,transparent 62%);min-width:0}
+.auInside{max-width:980px;padding:22px clamp(20px,3vw,48px) 70px;margin:auto;overflow-wrap:anywhere}
+#cxWrap .auInside .cxHeader{margin:21px 0 18px}#cxWrap .auInside .cxHeader h2{margin:0 0 6px}
+.auCard{margin:12px 0 18px;padding:16px 19px;border:1px solid #3b535b;border-radius:7px;background:linear-gradient(115deg,#162933,#11212b);overflow-wrap:anywhere}
+#cxWrap .auCard b{color:var(--cx-g)}#cxWrap .auCard>p{font-size:15px;line-height:1.9;margin:11px 0 14px;color:#e1e9e9}.auPlus{font-size:11px;border:1px solid #477369;color:#99d9c4;padding:1px 6px;border-radius:4px}
+.auNames,.auPick{background:#0d1b24;color:#cfdee2;padding:10px 14px;border-radius:5px;font-size:14px;line-height:1.8}
+#cxWrap .auNames b{color:var(--cx-a)}.auWarn,#cxWrap .auWarn b{color:#e5b18d}.auPick{margin-bottom:9px;border-left:2px solid var(--cx-g);color:#ead2ab}
+.auRefs{margin-top:12px}.auCard details,.auKey{margin-top:13px;font-size:13px;color:var(--cx-m);line-height:1.8}.auCard summary,.auKey summary{cursor:pointer;color:#b6cbd3}.auMeta{margin-top:8px}.auCard code{display:block;margin-top:7px}.auSources{margin-top:11px;gap:6px 15px}.auSources a{color:#8fd6ce;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:970px){#cxWrap .auLink{font-size:13px;padding:4px 8px}#cxWrap .auLink small{display:none}.auTop{padding:12px 14px}.auTop b{font-size:19px;display:block}.auTop small{display:block}}
+@media(max-width:820px){.auBody{display:flex;flex-direction:column}.auSide,#auDetail{flex:1}.auInside{padding:12px 14px 56px}.auCard{padding:12px}#auPage:not(.read) #auDetail,#auPage.read .auSide{display:none}.auTop{gap:5px}#cxWrap .auTop small{font-size:11px}#cxWrap .auGroups button{flex-direction:column;gap:2px;font-size:12px;padding:6px 0}#cxWrap .auGroups button span{font-size:16px}.auGroups{grid-template-columns:1fr .83fr 1.25fr 1.25fr 1fr}#cxWrap .auLink{max-width:46px;font-size:13px;text-align:center}.auInside .cxLine{gap:5px}#cxWrap .auRow{padding:9px 12px}#cxWrap .auTop .cxBtn{padding:4px 6px;font-size:12px}}
+
 </style>
 </head><body>
 <header>
@@ -1085,7 +1115,7 @@ button.rb:hover,#rsPanel button.rb:hover,#rsLaunch:hover{background:#285055;colo
 <button type="button" id="wayPhone" class="gwSkip" onclick="if(!wayGroup())wayBack();if(wayGroup())wayOpen();else rsOpen()">本步地图 ↗</button><div id="rtLoad" role="status"><small>WARHAMMER 40,000 · ROGUE TRADER</small><strong>行商浪人</strong><progress id="rtProgress" max="100" value="0"></progress><span id="rtMsg" aria-live="polite">正在读取攻略、地图与构筑数据…</span><button hidden id="rtRetry" onclick="location.reload()">重新加载</button><noscript>需要启用 JavaScript 才能使用本攻略。</noscript></div>
 <script>
 (async function(){
- const list=["assets/book.f4d1446a7360452a.json", "assets/builds.0598bd07536a70b2.json", "assets/library.aef1e8ccffd05d89.json", "assets/atlas-1.331f0a1d9830ebe5.json", "assets/atlas-2.88ba0ea82a627e96.json", "assets/atlas-3.0bea2032a355bbe5.json", "assets/dialogue-1.0630f0d044b6eaa1.json", "assets/dialogue-2.f1a33326da17ecde.json", "assets/dialogue-3.1123644da04074c6.json", "assets/encyclopedia.061ce73b0c83cd89.json", "assets/relations-1.debcc477b32b3294.json", "assets/relations-2.357609da981dc5de.json"],bar=document.getElementById('rtProgress'),msg=document.getElementById('rtMsg');
+ const list=["assets/book.f4d1446a7360452a.json", "assets/builds.0598bd07536a70b2.json", "assets/library.aef1e8ccffd05d89.json", "assets/atlas-1.331f0a1d9830ebe5.json", "assets/atlas-2.88ba0ea82a627e96.json", "assets/atlas-3.0bea2032a355bbe5.json", "assets/dialogue-1.0630f0d044b6eaa1.json", "assets/dialogue-2.f1a33326da17ecde.json", "assets/dialogue-3.1123644da04074c6.json", "assets/encyclopedia.cc406e94e6d3f1e9.json", "assets/relations-1.9287d78bb43d9616.json", "assets/relations-2.a814184b5df47e64.json"],bar=document.getElementById('rtProgress'),msg=document.getElementById('rtMsg');
  let done=0;
  try{
  const [core,build,lib,...chunks]=await Promise.all(list.map(async path=>{
@@ -1098,7 +1128,7 @@ button.rb:hover,#rsPanel button.rb:hover,#rsLaunch:hover{background:#285055;colo
  core.maps.maps=chunks.slice(0,3).flat();core.content=Object.assign(build,lib,{d:chunks.slice(3,6).flat()});
  core.encyclopedia=chunks[6];core.encyclopedia.edges=chunks.slice(6+1).flat();
  window.RT_PAYLOAD=core;msg.textContent='正在整理地图和百科索引…';
- const script=document.createElement('script');script.src='assets/guide.1f5c3148a72ad99b.js';
+ const script=document.createElement('script');script.src='assets/guide.f20524e00a6f4a41.js';
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.body.append(script)});
  if(!window.RT_READY)throw Error('Startup did not finish');
  document.getElementById('rtLoad').remove()
