@@ -1,0 +1,103 @@
+{
+  "fingerprint": "928728826d95f05ed276bf73e2c8807d599dc1c4123349226b22bcf5f6ff2437",
+  "article": {
+    "headline": "Evaluating frameworks and models for generative media",
+    "lead": "Recent works introduce innovative frameworks and models that enhance generative media tasks, focusing on efficiency, accuracy, and adaptability. These contributions span video generation, multimodal preference construction, and reinforcement learning analysis.",
+    "sections": [
+      {
+        "heading": "Frameworks for video generation",
+        "paragraphs": [
+          {
+            "text": "CodeWorld-Bench evaluates code-to-video generation pipelines, showing that untextured agent-built guides improve task scores by 25.17 points out of 100 compared to traditional methods (1). Evo4D models the world as an executable 4D scene program, achieving state-of-the-art performance on benchmarks while ensuring coherent evolution of unseen dynamics (2). Reelvolve enhances collaboration between code and video models through recursive self-evolution, improving spatiotemporal control and video quality by 7.1% (4). GIFGen-Bench assesses GIF generation from image models, revealing that proprietary models excel in consistency but struggle with loop continuity (11). TerraWeld reconstructs persistent 3D scenes from sparse panoramas, achieving superior visual quality and coherence (9). CodeWM-RL trains small language models to generate executable world models, improving test success rates significantly (10). Coding-WAM enhances robot manipulation through physics-based simulations from RGB-D images, achieving a 61.6% success rate in unseen tasks (12). Gamma-Zero (γ_0) improves humanoid loco-manipulation by leveraging extensive human demonstrations, achieving superior performance in real-world experiments (13).",
+            "refs": [
+              1,
+              2,
+              4,
+              9,
+              10,
+              12,
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal and reinforcement learning advancements",
+        "paragraphs": [
+          {
+            "text": "Code2Pref constructs multimodal preference data using visual code, enhancing training for visual generative models and outperforming traditional datasets (3). PROVE introduces a neuro-symbolic framework for compositional visual question answering, improving performance by up to 34.6 points across benchmarks (7). Q-PAIR enhances multi-hop question answering by allowing language models to generate open questions, increasing accuracy by 7.9 points (8). The paper on RL analysis reveals discrepancies in reward claims, achieving a 94% success rate in identifying rewarded responses (5). LEND enables models to handle ultra-long contexts effectively, achieving an average of 4.91 tokens accepted per step (14).",
+            "refs": [
+              3,
+              5,
+              7,
+              8,
+              14
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "3D content and interaction models",
+        "paragraphs": [
+          {
+            "text": "Crumble reconstructs 3D human-object interactions using large-scale supervision, achieving state-of-the-art results in various benchmarks (15). The Render Anything Engine (raea) allows users to create videos and 3D content using React and TypeScript, emphasizing real-time rendering (16). Remotion enables programmatic video creation with React, enhancing productivity in video generation (17). The compressO repository introduces a novel approach for compressing media files while maintaining quality, optimizing storage and transmission (18).",
+            "refs": [
+              15,
+              16,
+              17,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Compact models for efficient deployment",
+        "paragraphs": [
+          {
+            "text": "Kanti TTS is a compact neural text-to-speech model designed for CPU-only deployment, maintaining high-quality synthesis with reduced resource requirements (19). Marlin-4B outperforms larger models in efficiency, achieving a throughput of 115T/s while being only 2.6 GB in size (20). Both models emphasize lightweight design, making them suitable for edge devices and real-time applications.",
+            "refs": [
+              19,
+              20
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal learning",
+        "paragraphs": [
+          {
+            "text": "Piece by Piece — The paper presents a novel automatic framework for registering infrared image tiles to high-resolution color images, achieving sub-pixel precision alignment without prior knowledge of tile positions or lens distortion.",
+            "refs": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Image synthesis and editing",
+        "paragraphs": [
+          {
+            "text": "Can Image Models Animate on Cue? A Benchmark and Agentic Workflow for GIF Generation — The paper introduces GIFGen-Bench, a novel benchmark specifically designed for evaluating GIF generation from image models, featuring 205 cases and 19 evaluation dimensions that assess motion control, temporal quality, and fidelity.",
+            "refs": [
+              11
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What improvements does CodeWorld-Bench reveal in video generation?"
+      },
+      {
+        "ref": 3,
+        "question": "How does Code2Pref enhance multimodal preference data construction?"
+      },
+      {
+        "ref": 10,
+        "question": "What are the key features of CodeWM-RL's training approach?"
+      }
+    ]
+  }
+}
