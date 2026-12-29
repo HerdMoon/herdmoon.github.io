@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑百科，查看角色来源与双向关系图，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.a02abe167c2a8a9d.js">
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>行商浪人 · 精准流程攻略、资料库与构筑学院</title><meta name="description" content="战锤 40,000：行商浪人中文攻略。查询章节路线、地图点位、任务分支、物品、敌人和构筑百科，查看角色来源与双向关系图，规划 1–55 级加点与装备。"><link rel="icon" href="art/f/f34ec5a000de232d.webp"><link rel="preload" as="script" href="assets/guide.da86758daed3390e.js">
 <style>
 :root{color-scheme:dark;--bg:#0c151b;--paper:#101a21;--line:#29373d;--hair:#243038;--fg:#ebede8;--gold:#e6c78c;--faint:#95a6ac;--dim:#82949c;--tint:#1c292f;--serif:"Noto Serif SC","Songti SC","SimSun",serif;--mono:Consolas,monospace;--left:clamp(218px,17.7vw,280px);--right:clamp(304px,23.5vw,382px)}
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#34434a transparent}
@@ -1290,6 +1290,46 @@ dialog#lpBook{color:#d6e4df;background:#101f25;border:1px solid #4c6867;box-shad
 
 </style><style>
 .zReward18,.zRef18,.zStops18{display:flex;flex-wrap:wrap;align-items:center;gap:7px 12px}.zReward18:not(:empty){margin:10px 0;padding:9px 12px;border-left:2px solid #618e88;background:#12272c}.zReward18.zWanted{border-color:#eec874}.zReward18 b{color:#eac589}.zReward18.taken{opacity:.75}.zReward18 .ppCheck{margin-left:auto}.zRef18{font-size:12px;overflow-wrap:anywhere;margin:4px 0 0}.zRef18 a{color:#9fc1bf;text-decoration:underline;text-underline-offset:3px}.zStops18{margin-top:9px}.zStops18 button{max-width:100%;text-align:left;white-space:normal}.zUnclear18{display:inline-block;color:#efc684;padding-right:10px}.zReward18:empty{display:none}.zAdd18{background:#153638;color:#9edbd2;border:1px solid #39635e;border-radius:4px;padding:5px 8px;cursor:pointer;font-size:13px;margin:5px 0}.zAdd18:hover,.zAdd18:focus-visible{border-color:#e9c683;color:#e9c683}
+</style><meta name="rt-release-24" content="campaign"><style>
+.cPlan,.cObjective,.cFold,.cOptions,.card23,.cGift,.cSoup{--mint:#a8d8d0;--copper:#e6c17a;--thin:#355054;line-height:1.65;overflow-wrap:anywhere}
+.cPlan{padding:17px 20px;background:linear-gradient(120deg,#193335,#0d1f26);border:1px solid #446165;border-top:2px solid #c8a75f;border-radius:7px;margin:15px 0 20px}
+.cEyebrow{letter-spacing:2px;color:#d9bb83;font-size:13px}.cPlan .zStart{padding:9px 0;margin:0;border:0;background:none}
+.cBar,.cChips,.cSoup,.cItemTop,.cStuff{display:flex;align-items:center;flex-wrap:wrap;gap:7px 10px}.cBar{margin:9px 0;justify-content:space-between}
+.cPlan .cBar b,.cSoup b{color:var(--copper)}.cBar span,.cPlan p,.cFold p{color:#b1c4c8;font-size:14px}
+.cPlan summary,.cFold summary{cursor:pointer;color:#aed6cf;font-weight:600;font-size:15px;padding:9px 0;line-height:1.5}.cPlan details{border-top:1px solid #375157}
+.cChips{padding:3px 0 8px}.cChip,.cTrip,.cLocate,.cWish{font:inherit;font-size:14px;background:#10242a;color:#b3d8d6;border:1px solid #3a5d61;border-radius:4px;padding:6px 10px;text-align:left;cursor:pointer;max-width:100%;white-space:normal}
+.cChip:hover,.cTrip:hover,.cLocate:hover,.cWish:hover,.cChip[aria-pressed=true],.cTrip.cur{background:#283a33;border-color:#b99c61;color:#f6d289}
+.cTrips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:5px;counter-reset:trip}
+.cTrip:before{counter-increment:trip;content:counter(trip,decimal-leading-zero) "  ";color:#bda36f;margin-right:5px}
+.cObjective{padding:12px 15px;border-left:3px solid #bc9a58;background:#13282d;margin:12px 0;color:#b7ccce;font-size:15px}
+.cObjective>b{display:block;color:#f4e6c7;font-weight:600;font-size:17px;margin-bottom:3px}
+.cMatch{color:#a6dacf;margin:5px 0}.cLoss,.cStop{background:#362726;padding:9px 12px;border-left:3px solid #db876c;margin:10px 0;color:#ffc6ab;font-size:14px}
+.cFold{margin:8px 0 2px}.cOptions{padding:14px 16px;background:#102129;border:1px solid #4e5b52;margin:12px 0;border-radius:4px}
+.cOptions>b,.cStory summary,.cStop summary{color:var(--copper)}.cOption{display:grid;grid-template-columns:minmax(85px,1fr) 3fr auto;gap:10px;align-items:center;padding:12px 4px;border-top:1px solid #33444b;margin-top:4px;font-size:15px}
+.cOption.suggest{background:#243b37;border-left:3px solid #d5c48d;padding-left:12px}.cOption span{color:#bacfd0}
+.dkText .card23.ppGood{display:block;padding:11px 14px;margin:10px 0 0;border:1px solid #30484c;background:#122329;border-radius:5px;min-width:0;max-width:100%;box-sizing:border-box}
+.dkText .card23.cPrime{background:linear-gradient(117deg,#242f2b,#152526);border-color:#605c42}
+.dkText .card23.taken{opacity:.68}.dkText .card23:has(.lpBtn[aria-pressed=true]){border-color:#dfc07d;box-shadow:inset 3px 0 #dfc07d}
+.cItemTop{justify-content:space-between}.card23 .cItemTop .lpBtn{font-size:16px;cursor:pointer;display:block;flex:1;min-width:min(200px,100%);border:0;text-align:left;padding:0;color:#f0d098;white-space:normal;background:none}
+.cItemTop .lpBtn>span{font-size:12px;color:var(--mint);margin-right:6px}
+.card23 p{font-size:15px;line-height:1.6;margin:5px 0;color:#c1d3d4}.card23 p strong{font-size:14px;color:#a7d5c8}
+.cStuff>span{display:inline-flex;gap:4px;align-items:center;flex-wrap:wrap;max-width:100%}.cStuff small{color:#fbcb8f;font-size:13px}.cStuff button{white-space:normal;max-width:100%;text-align:left}
+.cWish{margin-top:7px;border:0;background:none;padding:1px;color:#a6cecb;font-size:13px}.cGift,.cSoup{font-size:15px;color:#b9d2cd;padding:8px 0}
+.step23 .jwAction{line-height:1.9}.step23 .ppNote{line-height:1.65}.step23 .dkText{min-width:0}.cFold[open]>summary{margin-bottom:3px}
+@media(max-width:700px){.cPlan,.cOptions{padding:10px}.cOption{grid-template-columns:1fr;gap:5px}.cPlan .zStart{flex-wrap:wrap}.dkText .card23.ppGood{padding:9px}.cObjective>b{font-size:16px}.step23 .dkTag{font-size:12px}.cItemTop .ppCheck{padding:5px}.cBar{justify-content:start}.cTrip{font-size:14px}.step23 .phBtn{min-height:52px}}
+
+.cSale,.cTouch{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #354747;font-size:14px;color:#c6d5d3}
+.cSale span{color:#b9cfcd;font-size:14px}.cPlan .cEyebrow{margin-top:8px}.cDetour{display:grid;gap:8px;margin:22px 0 22px;padding:14px 19px;background:#162f33;border:1px solid #477173;border-radius:6px;font-size:15px;color:#b7cfcc}.cDetour>b{color:#ecc77d}.cDetour>button{justify-self:start}.card23.lpOn{outline:1px solid #dcb875}
+.cOptions small{color:#acc1c7;font-size:14px}.cSale .xb{max-width:100%;white-space:normal}
+
+.cKits{display:flex;flex-wrap:wrap;gap:7px 12px;padding:7px 0 11px;font-size:14px;color:#adcac6}.cKits input{accent-color:#cda65c;margin-right:5px}.cMilestone>b{font-size:15px;color:#d8b978}.cMilestone small{color:#fec6ab}
+
+.cOwn{display:inline-flex;gap:4px;align-items:center;border:1px solid transparent;color:#a7bcbc;padding:3px 6px;cursor:pointer;border-radius:3px;font-size:13px;line-height:1.5}.cOwn input{accent-color:#d7b56b;cursor:pointer;margin:0}.cOwn.got{color:#aadccd;border-color:#527565;background:#263a33}.cOwn:hover{border-color:#68847c}.cGift{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.cSale .cOwn{margin-right:auto}
+
+.cTrips:has(>.cFold){display:block}.cTrips>.cFold{width:100%}.cTrips .cTrip{margin:4px}.cChips button,.cMilestone button{white-space:normal;overflow-wrap:anywhere;max-width:100%;text-align:left}
+#rtRef .rtTabs{max-height:104px;overflow-y:auto}.cGift+.cGift{margin-top:4px}
+#plan23 .cBar b{overflow-wrap:anywhere}
+
 </style></head><body>
 <header>
 <button class="mobile ic gold" id="menub" aria-label="地图目录" data-i="menu"></button>
@@ -1342,7 +1382,7 @@ dialog#lpBook{color:#d6e4df;background:#101f25;border:1px solid #4c6867;box-shad
 <button type="button" id="wayPhone" class="gwSkip" onclick="if(!wayGroup())wayBack();if(wayGroup())wayOpen();else rsOpen()">本步地图 ↗</button><div id="rtLoad" role="status"><small>WARHAMMER 40,000 · ROGUE TRADER</small><strong>行商浪人</strong><progress id="rtProgress" max="100" value="0"></progress><span id="rtMsg" aria-live="polite">正在读取攻略、地图与构筑数据…</span><button hidden id="rtRetry" onclick="location.reload()">重新加载</button><noscript>需要启用 JavaScript 才能使用本攻略。</noscript></div>
 <script>
 (async function(){
- const list=["assets/book.0013af616bd67969.json", "assets/builds.d63f895330f6fd71.json", "assets/library.aef1e8ccffd05d89.json", "assets/atlas-1.331f0a1d9830ebe5.json", "assets/atlas-2.88ba0ea82a627e96.json", "assets/atlas-3.0bea2032a355bbe5.json", "assets/dialogue-1.0630f0d044b6eaa1.json", "assets/dialogue-2.f1a33326da17ecde.json", "assets/dialogue-3.1123644da04074c6.json", "assets/encyclopedia.cc406e94e6d3f1e9.json", "assets/relations-1.9287d78bb43d9616.json", "assets/relations-2.a814184b5df47e64.json","assets/consequences.c0b7919795e5e804.json"],bar=document.getElementById('rtProgress'),msg=document.getElementById('rtMsg');
+ const list=["assets/book.beebaa2226a10ea4.json", "assets/builds.d63f895330f6fd71.json", "assets/library.aef1e8ccffd05d89.json", "assets/atlas-1.331f0a1d9830ebe5.json", "assets/atlas-2.88ba0ea82a627e96.json", "assets/atlas-3.0bea2032a355bbe5.json", "assets/dialogue-1.0630f0d044b6eaa1.json", "assets/dialogue-2.f1a33326da17ecde.json", "assets/dialogue-3.1123644da04074c6.json", "assets/encyclopedia.cc406e94e6d3f1e9.json", "assets/relations-1.9287d78bb43d9616.json", "assets/relations-2.a814184b5df47e64.json","assets/consequences.c0b7919795e5e804.json"],bar=document.getElementById('rtProgress'),msg=document.getElementById('rtMsg');
  let done=0;
  try{
  const [core,build,lib,...chunks]=await Promise.all(list.map(async path=>{
@@ -1355,7 +1395,7 @@ dialog#lpBook{color:#d6e4df;background:#101f25;border:1px solid #4c6867;box-shad
  core.dialogueReview=chunks.pop();core.maps.maps=chunks.slice(0,3).flat();core.content=Object.assign(build,lib,{d:chunks.slice(3,6).flat()});
  core.encyclopedia=chunks[6];core.encyclopedia.edges=chunks.slice(6+1).flat();
  window.RT_PAYLOAD=core;msg.textContent='正在整理地图和百科索引…';
- const script=document.createElement('script');script.src='assets/guide.a02abe167c2a8a9d.js';
+ const script=document.createElement('script');script.src='assets/guide.da86758daed3390e.js';
  await new Promise((ok,no)=>{script.onload=ok;script.onerror=no;document.body.append(script)});
  if(!window.RT_READY)throw Error('Startup did not finish');
  document.getElementById('rtLoad').remove()
