@@ -1,0 +1,49 @@
+{
+  "fingerprint": "4cb378eda3a6026404ce041c106393eac7e1717a804f9b01afa6ae5755cb64d4",
+  "article": {
+    "headline": "WorldBind: A surfel-anchored memory for persistent scene generation",
+    "lead": "WorldBind improves scene generation by consolidating observations across viewpoints, reducing drift and memory issues. It outperforms existing systems in various benchmarks.",
+    "sections": [
+      {
+        "heading": "Advancements in video and image generation",
+        "paragraphs": [
+          {
+            "text": "WorldBind introduces a hybrid surfel-anchored memory for video world models, enhancing persistent scene generation by consolidating observations across viewpoint changes. This method reduces closed-loop drift and maintains a compact memory footprint, outperforming existing systems (1). Similarly, Frame-of-Reference Collapse addresses issues in text-to-image generation with a frame-decoupled contrastive caption optimization, achieving a 17.23-point improvement in accuracy and significantly lowering collapse rates (2). PwP generates 360° videos from perspective views, achieving state-of-the-art performance through a learned panoramic prior (3). PreciseGen enhances multimodal models with a Plan-and-Execute framework for fine-grained image generation and editing (4). GenFusion360 uses an evolving panoramic memory to iteratively refine 3D scenes, improving scene coverage and novel-view quality (5). PixelWorld leverages pixel programming for physically consistent video generation, outperforming existing models across benchmarks (6). Variance-Reduced Consistency Learning improves training efficiency for consistency models, achieving competitive performance with reduced training time (7). CompWorld integrates heterogeneous action streams into a unified action space, enhancing video quality and semantic alignment (8). ManyWorlds improves robot learning by re-rendering grasp actions, significantly reducing action-incompatible videos (9). YiMu enables real-time audiovisual avatar generation with synchronized outputs based on various inputs (10). DaCapo allows for real-time character replacement in longer videos, enhancing motion and lighting fidelity (11). ChangeJEPA focuses on predicting geometric changes for efficient planning, achieving high success rates with minimal data (12). HandCrafter reconstructs 3D hand motion from monocular video, addressing occlusions effectively (13). HyperCLOVA X OMNI introduces a multimodal agent with high task completion rates and cost-effective operation (14). FlashLVSM offers a constant-time view-synthesis transformer, significantly improving rendering efficiency (15). Finally, PointmapVLA enhances robot-centric spatial understanding and control, achieving state-of-the-art performance in various tasks (16).",
+            "refs": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15,
+              16
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "How does WorldBind reduce closed-loop drift?"
+      },
+      {
+        "ref": 2,
+        "question": "What techniques minimize cross-frame interference in text-to-image generation?"
+      },
+      {
+        "ref": 3,
+        "question": "What improvements does PwP achieve in 360° video generation?"
+      }
+    ]
+  }
+}
