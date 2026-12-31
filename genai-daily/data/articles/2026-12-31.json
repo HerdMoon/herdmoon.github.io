@@ -1,0 +1,131 @@
+{
+  "fingerprint": "c845a9a6546e7298cbecb4e5aeb6430cb869642481d3cfc8c6b0b656a04c627a",
+  "article": {
+    "headline": "Unified frameworks for efficient 3D and video generation",
+    "lead": "Recent advancements in generative models enhance efficiency and quality across 3D and video tasks. These frameworks optimize processes, reduce computational costs, and improve user interaction.",
+    "sections": [
+      {
+        "heading": "3D generation innovations",
+        "paragraphs": [
+          {
+            "text": "TRELLIS.3 introduces a unified 3D generative foundation model that separates model training from workflow design. It supports various 3D operations, achieving state-of-the-art image-to-3D generation quality while maintaining geometric integrity (1). VividWorld automates the creation of dynamic 3D worlds from text prompts, improving spatiotemporal consistency and allowing for editable environments (10). Kinvas-WAM enhances world action models using a kinematic canvas for joint prediction of actions and observations, optimizing efficiency in dynamic settings (15).",
+            "refs": [
+              1,
+              10,
+              15
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video generation advancements",
+        "paragraphs": [
+          {
+            "text": "ResAR presents a residual-centric inference framework for video generation, achieving significant acceleration while maintaining quality (2). StreamingR2V allows interactive control over video generation, improving long-term consistency (9). CineLong leverages a new dataset to enhance narrative coherence in long-horizon audio-visual generation, outperforming existing models in key metrics (14).",
+            "refs": [
+              2,
+              9,
+              14
+            ]
+          },
+          {
+            "text": "DofiAvatar offers a multimodal framework for real-time avatar generation, reducing costs while maintaining high quality (11). Video-as-Code compresses videos into executable scene programs, achieving superior video quality metrics compared to existing methods (3).",
+            "refs": [
+              3,
+              11
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Efficiency in generative processes",
+        "paragraphs": [
+          {
+            "text": "FaP introduces a training-free transform coder for key-value caches, improving memory efficiency in long-context inference (8). ENCORE enhances few-step diffusion sampling without additional network evaluations, improving sample quality with minimal overhead (12). GiR separates scene structure generation from fine detail rendering, achieving lower FID scores with reduced computational costs (5).",
+            "refs": [
+              5,
+              8,
+              12
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Open-source tools and frameworks",
+        "paragraphs": [
+          {
+            "text": "The \"Soup\" repository simplifies fine-tuning of large language models, making it accessible for researchers with limited resources (17). The openmotion repository provides an open-source alternative for transforming reference videos into customizable motion graphics, supporting various editing options (18).",
+            "refs": [
+              17,
+              18
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Geometry and reconstruction",
+        "paragraphs": [
+          {
+            "text": "Evaluating Compression Techniques for 3D Gaussian Splatting-based Immersive Scene Streaming over 5G/B5G Networks — This paper evaluates compression techniques for 3D Gaussian Splatting-based immersive scene streaming over 5G/B5G networks, highlighting that compact model-level representations significantly reduce transmission overhead, download time, and playback interruptions compared to expanded sequence delivery methods.",
+            "refs": [
+              4
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Multimodal learning",
+        "paragraphs": [
+          {
+            "text": "Judge the Image, Not the Words — The paper introduces a novel approach called consistency self-distillation (CSD) to mitigate text bias in vision-language model (VLM) quality judges, demonstrating that traditional judges are heavily influenced by accompanying text, which can skew image quality scores by 1.3 to 2.0 points.",
+            "refs": [
+              6
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Image synthesis and editing",
+        "paragraphs": [
+          {
+            "text": "RestoreJev introduces a novel approach to agentic image restoration by reformulating the task as sequential decision-making based on Jev's System One paradigm.",
+            "refs": [
+              7
+            ]
+          },
+          {
+            "text": "The Recursive Diffusion Transformer (R-DiT) introduces recursion depth as a new compute-scaling axis, allowing for repeated refinement of hidden representations through shared Transformer blocks without significantly increasing parameter counts.",
+            "refs": [
+              13
+            ]
+          }
+        ]
+      },
+      {
+        "heading": "Video models and tools",
+        "paragraphs": [
+          {
+            "text": "Learning Motion Correspondence for Generative Line-Art Inbetweening — The paper introduces SketchInbetween, a generative line-art inbetweening framework that significantly improves the generation of intermediate frames from keyframes by reducing Chamfer Distance by 61% compared to the next-best method while maintaining high camera consistency.",
+            "refs": [
+              16
+            ]
+          }
+        ]
+      }
+    ],
+    "picks": [
+      {
+        "ref": 1,
+        "question": "What are the specific 3D operations supported by TRELLIS.3?"
+      },
+      {
+        "ref": 2,
+        "question": "How does ResAR optimize attention computation in video generation?"
+      },
+      {
+        "ref": 5,
+        "question": "What advantages does GiR offer over standard SD-VAE decoding?"
+      }
+    ]
+  }
+}
