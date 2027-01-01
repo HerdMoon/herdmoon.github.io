@@ -1402,7 +1402,7 @@
       const bdUses = f.mUses || [];
       const bdUsesHtml = `
         <div class="section-heading">
-          <span>实战 BD 选用记录（33套核心精修采用 ${f.mCnt} 套 · 198套历史归档采用 ${f.aCnt} 套）</span>
+          <span>实战 BD 选用记录（33套核心精修采用 ${f.mCnt} 套 · ${(Builds.historicalArchive || []).length}套历史归档采用 ${f.aCnt} 套）</span>
         </div>
         ${bdUses.length
           ? `<div style="display:flex;flex-wrap:wrap;gap:6px">
@@ -5270,7 +5270,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // BD SUB 4: 198 EXTERNAL ARCHIVE BUILDS (Full Per-Level 1..55 Progression + 100% Clickable Links)
+    // BD SUB 4: EXTERNAL COMMUNITY ARCHIVE BUILDS (Full Per-Level 1..55 Progression + 100% Clickable Links)
     // -----------------------------------------------------------------------
     else {
       const q = state.archiveQuery.trim().toLowerCase();
@@ -5283,7 +5283,11 @@
       });
 
       const subjCounts = {};
-      archiveList.forEach((p) => { subjCounts[p.subject_zh] = (subjCounts[p.subject_zh] || 0) + 1; });
+      const authorCounts = {};
+      archiveList.forEach((p) => {
+        subjCounts[p.subject_zh] = (subjCounts[p.subject_zh] || 0) + 1;
+        authorCounts[p.author] = (authorCounts[p.author] || 0) + 1;
+      });
       const authors = ["all", ...Array.from(new Set(archiveList.map((p) => p.author)))];
       const curArch = state.selectedArchiveId ? ARCHIVE_BY_ID.get(state.selectedArchiveId) : null;
 
@@ -5323,7 +5327,7 @@
             <div class="sb-tag-wrap">
               ${authors
                 .map(
-                  (au) => `<button class="sb-tag-pill ${state.archiveAuthorFilter === au ? "active" : ""}" data-aauth="${esc(au)}">${au === "all" ? "全部作者" : esc(au)}</button>`
+                  (au) => `<button class="sb-tag-pill ${state.archiveAuthorFilter === au ? "active" : ""}" data-aauth="${esc(au)}">${au === "all" ? `全部作者 (${archiveList.length})` : `${esc(au)} (${authorCounts[au] || 0})`}</button>`
                 )
                 .join("")}
             </div>
@@ -5588,7 +5592,15 @@
       } else {
         html = `
           <div class="card card-gold" style="padding:12px 16px">
-            <h3 class="card-title" style="font-size:17.5px">外部作者 198 套历史构筑方案归档（当前匹配 ${rows.length} 套 · 点击任意卡片查看完整逐级加点表与配装）</h3>
+            <h3 class="card-title" style="font-size:17.5px">外部作者 ${archiveList.length} 套历史构筑方案归档（汇聚 ${authors.length - 1} 位中外知名作者 · 当前匹配 ${rows.length} 套 · 点击任意卡片查看完整逐级加点表与配装）</h3>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center">
+              <span style="font-size:12px;color:var(--text-dim)">快速切换作者：</span>
+              ${authors
+                .map(
+                  (au) => `<button class="sb-tag-pill ${state.archiveAuthorFilter === au ? "active" : ""}" data-aauth-top="${esc(au)}">${au === "all" ? `全部 (${archiveList.length})` : `${esc(au)} (${authorCounts[au] || 0})`}</button>`
+                )
+                .join("")}
+            </div>
           </div>
           <div class="grid-2">
             ${rows
@@ -5644,6 +5656,9 @@
     });
     sidebar.querySelectorAll("[data-aauth]").forEach((btn) => {
       btn.onclick = () => { state.archiveAuthorFilter = btn.getAttribute("data-aauth"); renderAll(); };
+    });
+    content.querySelectorAll("[data-aauth-top]").forEach((btn) => {
+      btn.onclick = () => { state.archiveAuthorFilter = btn.getAttribute("data-aauth-top"); renderAll(); };
     });
     sidebar.querySelectorAll("[data-asubj]").forEach((btn) => {
       btn.onclick = () => { state.archiveSubjectFilter = btn.getAttribute("data-asubj"); renderAll(); };
