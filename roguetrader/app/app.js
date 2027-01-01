@@ -80,6 +80,49 @@
   (Builds.historicalArchive || []).forEach((p) => ARCHIVE_BY_ID.set(p.id, p));
   const NODE_CATALOG = Builds.nodeCatalog || {};
 
+  // Unified 3,136 Build Features O(1) Lookup Indexes (Abilities, Talents, Archetypes, Origins, Homeworlds, Familiars, Stats, Rules)
+  const FEATURE_LIST = Builds.features || [];
+  const FEATURE_META = Builds.featureMeta || {};
+  const STAT_ZH_TO_NID = Object.assign(
+    {
+      弹道技能: "2", 敏捷: "3", 感知: "4", 力量: "5", 社交: "6", 智力: "7", 坚韧: "8", 武器技能: "9", 意志: "10", 意志抗性: "10",
+      运动: "11", 警觉: "12", 坚忍: "13", 饮酒: "13", 胁迫: "14", 商业: "15", 爆破: "16", 逻辑: "17",
+      "知识（帝国）": "18", "知识（异形）": "19", 医疗: "20", 劝说: "21", 科技使用: "22", "知识（亚空间）": "632",
+    },
+    FEATURE_META.stat_display_to_node_id || {}
+  );
+  const ROLE_ZH_TO_NID = FEATURE_META.role_to_node_id || {};
+
+  const FEATURE_BY_ID = new Map();
+  const FEATURE_BY_NAME = new Map();
+  FEATURE_LIST.forEach((f) => {
+    const fid = String(f.id);
+    FEATURE_BY_ID.set(fid, f);
+    if (f.n) {
+      const prev = FEATURE_BY_NAME.get(f.n);
+      if (!prev || (!prev.pf && f.pf) || (prev.pf === f.pf && f.mCnt > prev.mCnt)) {
+        FEATURE_BY_NAME.set(f.n, f);
+      }
+    }
+    if (f.en) {
+      const enKey = f.en.toLowerCase();
+      if (!FEATURE_BY_NAME.has(enKey)) FEATURE_BY_NAME.set(enKey, f);
+    }
+  });
+
+  const FEATURE_UI_GROUPS = [
+    ["all", "📚 全部词条类型"],
+    ["ability", "🔴 主动能力与英雄壮举"],
+    ["career_talent", "🟡 职业与典范专属天赋"],
+    ["common_talent", "🔵 通用·灵能·母星·出身天赋"],
+    ["origin_archetype", "🧬 职业·母星·出身·信念阶位"],
+    ["familiar", "🦅 使仆协议与能力（DLC2）"],
+    ["trait", "✨ 角色与同伴固有特性"],
+    ["stat_skill", "🟢 九大属性与十三项技能"],
+    ["rule_status", "📐 战斗规则与状态效果"],
+  ];
+  const FEATURE_GROUP_LABEL = Object.fromEntries(FEATURE_UI_GROUPS);
+
   // Character Roster Groups for BD Academy Sidebar
   const CHARACTER_TIERS = [
     {
@@ -256,13 +299,22 @@
     sysAct: "all",
     sysQuery: "",
 
-    bdSub: "master", // master | parties | starship | archive (default to master or parties cleanly; keep parties/master instant!)
+    bdSub: "master", // master | features | parties | starship | archive
     selectedBuildId: (Builds.masterBuilds && Builds.masterBuilds[0] && Builds.masterBuilds[0].build_id) || "",
     bdSubjectFilter: "all",
     bdQuery: "",
     bdTierTab: "all", // all | t1 | t2 | t3
     bdCompactMode: true, // Default TRUE: scannable 1-screen cheat-sheet mode with expandable rows!
     bdExpandedLevels: {}, // level -> bool
+    featQuery: "",
+    featGroup: "all",
+    featTag: "all",
+    featScaleStat: "all",
+    featSort: "master_hot", // master_hot | archive_hot | id_asc
+    featView: "table", // table | cards
+    featIncludeEnemy: false,
+    featOnlyBdUsed: false,
+    featPage: 1,
     selectedArchiveId: "", // "" = archive card grid; plan id = full per-level archive detail view
     archiveSubjectFilter: "all",
     archiveTierFilter: "all",
@@ -288,6 +340,141 @@
       /([+-]?\d+(?:\.\d+)?%?|×\d+)/g,
       `<strong style="color:var(--gold-bright);font-family:var(--font-mono)">$1</strong>`
     );
+  }
+
+  // Turn CSV/encyclopedia `#<node_id>` references (e.g. `双武器战斗 #763`) into clickable feature chips
+  function linkifyFeatureRefsHtml(rawText) {
+    if (!rawText) return "";
+    const pattern = /([^\s、，,；;（()）#]{1,32}?)\s*#(\d+)/g;
+    let out = "";
+    let lastIdx = 0;
+    let m;
+    const src = String(rawText);
+    while ((m = pattern.exec(src)) !== null) {
+      out += nl2br(src.slice(lastIdx, m.index));
+      const lbl = m[1];
+      const nid = m[2];
+      if (FEATURE_BY_ID.has(nid)) {
+        out += `<span class="entity-chip" onclick="RTApp.openFeature('${esc(nid)}', event)">${esc(lbl)} <small>#${esc(nid)}</small></span>`;
+      } else {
+        out += esc(m[0]);
+      }
+      lastIdx = pattern.lastIndex;
+    }
+    out += nl2br(src.slice(lastIdx));
+    return out;
+  }
+
+  // Auto-link `「...」` / `【...】` quoted terms AND build-specific picked talents/items inside BD tactical prose!
+  function linkifyBuildProseHtml(rawText, extraNameToActionMap) {
+    if (!rawText) return "";
+    const src = String(rawText);
+    const resolveTermChip = (term) => {
+      const clean = term.trim();
+      if (!clean || clean.length < 2) return null;
+      if (extraNameToActionMap && extraNameToActionMap.has(clean)) {
+        const act = extraNameToActionMap.get(clean);
+        return act.kind === "item"
+          ? `<span class="inline-feat-link" onclick="RTApp.openItem('${esc(act.id)}')" title="点击查看装备详情">🎁${esc(clean)}</span>`
+          : `<span class="inline-feat-link" onclick="RTApp.openFeature('${esc(act.id)}', event)" title="点击查看词条机制说明">${esc(clean)}</span>`;
+      }
+      if (STAT_ZH_TO_NID[clean]) {
+        return `<span class="inline-feat-link" onclick="RTApp.openFeature('${esc(STAT_ZH_TO_NID[clean])}', event)" title="点击查看属性/技能规则">${esc(clean)}</span>`;
+      }
+      const fHit = FEATURE_BY_NAME.get(clean);
+      if (fHit) {
+        return `<span class="inline-feat-link" onclick="RTApp.openFeature('${esc(fHit.id)}', event)" title="点击查看词条机制说明">${esc(clean)}</span>`;
+      }
+      const iHit = ITEM_BY_NAME.get(clean);
+      if (iHit) {
+        return `<span class="inline-feat-link" onclick="RTApp.openItem('${esc(iHit.guid)}')" title="点击查看装备详情">🎁${esc(clean)}</span>`;
+      }
+      return null;
+    };
+
+    const linkPlainChunk = (plainSegment) => {
+      if (!plainSegment) return "";
+      if (!extraNameToActionMap || extraNameToActionMap.size === 0) return nl2br(plainSegment);
+      const keys = Array.from(extraNameToActionMap.keys()).filter((k) => k.length >= 2).sort((a, b) => b.length - a.length);
+      if (!keys.length) return nl2br(plainSegment);
+      const escapedKeys = keys.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+      const rx = new RegExp(escapedKeys.join("|"), "g");
+      let res = "";
+      let pIdx = 0;
+      let pm;
+      while ((pm = rx.exec(plainSegment)) !== null) {
+        res += nl2br(plainSegment.slice(pIdx, pm.index));
+        const chip = resolveTermChip(pm[0]);
+        res += chip || esc(pm[0]);
+        pIdx = rx.lastIndex;
+      }
+      res += nl2br(plainSegment.slice(pIdx));
+      return res;
+    };
+
+    const quoteRx = /([「【])([^」】]{2,48})([」】])/g;
+    let htmlOut = "";
+    let cursor = 0;
+    let qm;
+    while ((qm = quoteRx.exec(src)) !== null) {
+      htmlOut += linkPlainChunk(src.slice(cursor, qm.index));
+      const openBr = qm[1];
+      const inner = qm[2];
+      const closeBr = qm[3];
+      const direct = resolveTermChip(inner);
+      if (direct) {
+        htmlOut += esc(openBr) + direct + esc(closeBr);
+      } else if (/[+/→、]/.test(inner)) {
+        const subParts = inner.split(/(\s*[+/→、]\s*)/);
+        const linkedSub = subParts
+          .map((sp) => {
+            if (/^\s*[+/→、]\s*$/.test(sp)) return esc(sp);
+            return resolveTermChip(sp) || esc(sp);
+          })
+          .join("");
+        htmlOut += esc(openBr) + linkedSub + esc(closeBr);
+      } else {
+        htmlOut += esc(openBr) + linkPlainChunk(inner) + esc(closeBr);
+      }
+      cursor = quoteRx.lastIndex;
+    }
+    htmlOut += linkPlainChunk(src.slice(cursor));
+    return htmlOut;
+  }
+
+  function buildContextTermMapForMaster(bd) {
+    const mp = new Map();
+    if (!bd) return mp;
+    [
+      [bd.tier1_archetype_zh, bd.tier1_node_id],
+      [bd.tier2_archetype_zh, bd.tier2_node_id],
+      [bd.tier3_archetype_zh, bd.tier3_node_id],
+      [bd.homeworld_zh, bd.homeworld_node_id],
+      [bd.origin_zh, bd.origin_node_id],
+    ].forEach(([nm, nid]) => {
+      if (nm && nid) mp.set(nm, { kind: "feat", id: String(nid) });
+    });
+    (bd.level_progression_1_55 || []).forEach((row) => {
+      (row.auto_grants || []).forEach((ag) => {
+        if (ag.name_zh && ag.node_id) mp.set(ag.name_zh, { kind: "feat", id: String(ag.node_id) });
+      });
+      (row.picks || []).forEach((pk) => {
+        if (pk.primary && pk.primary.name_zh && pk.primary.node_id !== null && !pk.primary.stat_key) {
+          mp.set(pk.primary.name_zh, { kind: "feat", id: String(pk.primary.node_id) });
+        }
+        (pk.alternatives_resolved || []).forEach((al) => {
+          if (al.name_zh && al.node_id) mp.set(al.name_zh, { kind: "feat", id: String(al.node_id) });
+        });
+      });
+    });
+    Object.values(bd.gear_progression || {}).forEach((slots) => {
+      (slots || []).forEach((sl) => {
+        (sl.items || []).forEach((it) => {
+          if (it.guid && it.name_zh) mp.set(it.name_zh, { kind: "item", id: it.guid });
+        });
+      });
+    });
+    return mp;
   }
 
   // =========================================================================
@@ -1055,13 +1242,263 @@
       renderAll();
     },
 
-    goBuild(bid) {
+    goBuild(bid, highlightLv) {
       if (!BUILD_BY_ID.has(bid)) return;
       closeModal();
       state.tab = "builds";
       state.bdSub = "master";
       state.selectedBuildId = bid;
+      state.bdTierTab = "all";
       state.bdExpandedLevels = {};
+      if (highlightLv && Number(highlightLv) >= 1) {
+        state.bdExpandedLevels[Number(highlightLv)] = true;
+      }
+      renderAll();
+      if (highlightLv && Number(highlightLv) >= 1) {
+        setTimeout(() => {
+          const el = document.getElementById(`bd-lv-row-${Number(highlightLv)}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }, 30);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+
+    openFeature(ref, ev) {
+      if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
+      if (ref === null || ref === undefined || ref === "") return;
+      const key = String(ref).trim();
+      const f =
+        FEATURE_BY_ID.get(key) ||
+        FEATURE_BY_NAME.get(key) ||
+        FEATURE_BY_NAME.get(key.toLowerCase()) ||
+        (STAT_ZH_TO_NID[key] ? FEATURE_BY_ID.get(STAT_ZH_TO_NID[key]) : null) ||
+        (ROLE_ZH_TO_NID[key] ? FEATURE_BY_ID.get(String(ROLE_ZH_TO_NID[key])) : null);
+      if (!f) return;
+
+      const grpBadgeMap = {
+        ability: ["badge-red", "🔴 主动能力 / 英雄壮举"],
+        career_talent: ["badge-gold", "🟡 职业 / 典范专属天赋"],
+        common_talent: ["badge-cyan", "🔵 通用 / 灵能 / 背景天赋"],
+        origin_archetype: ["badge-purple", "🧬 职业 · 母星 · 出身 · 信念"],
+        familiar: ["badge-green", "🦅 使仆协议与能力（DLC2）"],
+        trait: ["badge-dim", "✨ 角色与同伴固有特性"],
+        stat_skill: ["badge-green", "🟢 基础属性与检定技能"],
+        rule_status: ["badge-dim", "📐 战斗规则与状态效果"],
+      };
+      const [gBadgeCls, gBadgeLbl] = grpBadgeMap[f.grp] || ["badge-dim", f.t];
+
+      const abStripHtml = (f.ab || []).length
+        ? `<div class="feat-ab-strip">
+            ${f.ab
+              .map(
+                (a) => `
+                  <div class="feat-ab-pill">
+                    <div>
+                      <strong style="color:#ffadad">⚡ ${esc(a.name_zh)}</strong>
+                      <span class="badge badge-gold" style="margin-left:6px">${a.ap} AP</span>
+                      <span class="badge badge-cyan" style="margin-left:4px">射程/目标：${esc(a.range_zh)}</span>
+                    </div>
+                    ${a.desc_zh && a.desc_zh !== f.d ? `<div style="margin-top:5px;color:var(--text-sec);line-height:1.6">${highlightNumbersHtml(a.desc_zh)}</div>` : ""}
+                  </div>
+                `
+              )
+              .join("")}
+          </div>`
+        : "";
+
+      const scaleHtml = (f.scale || []).length
+        ? `<div style="margin:8px 0;font-size:13px">
+            <strong style="color:var(--text-sec)">📈 受益属性/技能缩放：</strong>
+            ${f.scale
+              .map(
+                (sc) => `<span class="entity-chip" onclick="RTApp.openFeature('${esc(sc.node_id)}', event)">🟢 ${esc(sc.name_zh)} <small>#${esc(sc.node_id)}</small></span>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+      const tagsHtml = (f.tags || []).length
+        ? `<div style="margin:8px 0;font-size:13px">
+            <strong style="color:var(--text-sec)">🏷 所属职业与体系（点击可在总表中筛看同系词条）：</strong>
+            ${f.tags
+              .map(
+                (tg) => `<span class="entity-chip" onclick="RTApp.filterFeaturesByTag('${esc(tg)}')">${esc(tg)} ↗</span>`
+              )
+              .join("")}
+          </div>`
+        : "";
+
+      const enemyNoticeHtml = !f.pf
+        ? `<div class="card card-danger" style="padding:10px 14px;margin:10px 0;font-size:13px">
+            <strong>⚠️ 敌方专属技能或底层战场状态（${esc(f.cat)} · ${esc(f.srcGrp)}）：</strong>本词条非玩家升级栏常驻选点，默认从总表隐藏，供首领机制考据与状态反查使用。
+          </div>`
+        : "";
+
+      const aud = f.audit;
+      const auditHtml = aud
+        ? `<div class="card ${aud.retired ? "card-danger" : "card-gold"}" style="padding:11px 14px;margin:10px 0;font-size:13px">
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px">
+              <strong style="color:${aud.retired ? "#ffadad" : "var(--gold-bright)"}">🔍 1.7.2.2639 蓝图实证与版本校勘 · ${esc(aud.kind || "核查记录")}</strong>
+              ${aud.strength_zh ? `<span class="badge badge-cyan">证据源：${esc(aud.strength_zh)}</span>` : ""}
+            </div>
+            ${aud.label_note_zh ? `<div style="color:#8ad2fc;margin-bottom:4px">${esc(aud.label_note_zh)}</div>` : ""}
+            ${aud.desc_zh ? `<div style="line-height:1.7">${nl2br(aud.desc_zh)}</div>` : ""}
+            ${aud.evidence_zh ? `<div style="margin-top:5px;font-size:12px;color:var(--text-dim);font-family:var(--font-mono)">底层依据：${esc(aud.evidence_zh)}</div>` : ""}
+          </div>`
+        : "";
+
+      const relRows = [];
+      if (f.cond) relRows.push(["前置与互斥条件", linkifyFeatureRefsHtml(f.cond)]);
+      if (f.fixLv) relRows.push(["职业固定授予等级", linkifyFeatureRefsHtml(f.fixLv)]);
+      if (f.src) relRows.push(["升级与建角候选池", linkifyFeatureRefsHtml(f.src)]);
+      if (f.comp) relRows.push(["同伴预设 / 自动路线", linkifyFeatureRefsHtml(f.comp)]);
+      if (f.grants) relRows.push(["随附自动授予词条", linkifyFeatureRefsHtml(f.grants)]);
+      if (f.by) relRows.push(["上级授予来源", linkifyFeatureRefsHtml(f.by)]);
+      if (f.rev) relRows.push(["以此为前置或互斥的词条", linkifyFeatureRefsHtml(f.rev)]);
+      if (f.heroes) {
+        relRows.push([
+          "可获取此词条的角色范围",
+          f.heroes.length > 120
+            ? `<details><summary style="cursor:pointer;color:#8ad2fc">展开全部合格角色名单（${esc(f.heroes.slice(0, 42))}...）</summary><div style="margin-top:4px;color:var(--text-sec)">${esc(f.heroes)}</div></details>`
+            : esc(f.heroes),
+        ]);
+      }
+      if (f.path) relRows.push(["游戏蓝图资产路径", `<code style="font-size:12px;word-break:break-all;color:var(--text-dim)">${esc(f.path)}</code>`]);
+
+      const relTableHtml = relRows.length
+        ? `<div class="section-heading"><span>解锁来源、前置条件与词条派生关系链（点击 #编号 可连环跳转）</span></div>
+           <table class="data-table" style="font-size:13px">
+             <tbody>
+               ${relRows
+                 .map(
+                   ([kLbl, vHtml]) => `<tr>
+                     <td style="width:165px;color:var(--gold-bright);font-weight:600">${esc(kLbl)}</td>
+                     <td>${vHtml}</td>
+                   </tr>`
+                 )
+                 .join("")}
+             </tbody>
+           </table>`
+        : "";
+
+      const relItemsHtml = (f.items || []).length
+        ? `<div class="section-heading"><span>关联可获取装备与物品动作（${f.items.length} 件 · 点击查入手途径）</span></div>
+           <div>
+             ${f.items
+               .map(
+                 (it) => `<span class="entity-chip" onclick="RTApp.openItem('${esc(it.guid)}')">🎁 ${esc(it.name_zh)} <small>(${esc(it.category_zh)} · ${esc(it.act_zh)})</small></span>`
+               )
+               .join("")}
+           </div>`
+        : "";
+
+      const kindLabelMap = {
+        primary_pick: "核心选点",
+        alt_pick: "备选推荐",
+        auto_grant: "职业自动获得",
+        origin_or_career: "出身/母星/职业基石",
+      };
+      const bdUses = f.mUses || [];
+      const bdUsesHtml = `
+        <div class="section-heading">
+          <span>实战 BD 选用记录（33套核心精修采用 ${f.mCnt} 套 · 198套历史归档采用 ${f.aCnt} 套）</span>
+        </div>
+        ${bdUses.length
+          ? `<div style="display:flex;flex-wrap:wrap;gap:6px">
+              ${bdUses
+                .map(
+                  (u) => `
+                    <span class="entity-chip" onclick="RTApp.goBuild('${esc(u.build_id)}', ${u.first_level || 0})" title="点击直达该BD并定位到对应等级">
+                      ⚔ <strong>${esc(u.subject_zh)}</strong> · ${esc(u.role_summary_zh)}
+                      <small style="color:var(--gold-bright)">(${u.first_level ? `Lv${u.first_level} ` : ""}${esc(kindLabelMap[u.kind] || "选用")})</small>
+                    </span>
+                  `
+                )
+                .join("")}
+            </div>`
+          : `<div style="font-size:13px;color:var(--text-dim)">
+              当前 33 套冒险/核心主修 BD 未直接选用此词条${f.aCnt ? `（外部作者历史归档中有 <strong>${f.aCnt}</strong> 套方案选用）` : ""}。
+            </div>`}
+      `;
+
+      openModal(`
+        <div class="card-header">
+          <div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+              <span class="badge ${gBadgeCls}">${gBadgeLbl}</span>
+              <span class="badge badge-dim">${esc(f.cat)} · ${esc(f.srcGrp)}</span>
+              <span class="badge badge-gold">#${esc(f.id)}</span>
+              ${f.mCnt ? `<span class="badge badge-green">核心BD选用 ×${f.mCnt}</span>` : ""}
+              ${f.aCnt ? `<span class="badge badge-cyan">历史归档 ×${f.aCnt}</span>` : ""}
+            </div>
+            <h2 class="card-title" style="font-size:21px">${esc(f.n)}</h2>
+            <div style="color:var(--text-dim);font-size:12.5px;margin-top:2px">
+              ${f.en ? `<strong>${esc(f.en)}</strong>` : ""}
+              ${f.bp ? `${f.en ? " · " : ""}<code>${esc(f.bp)}</code>` : ""}
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            <button class="map-ctrl-btn" onclick="RTApp.locateFeatureInTable('${esc(f.id)}')">📖 在总表中查看 ↗</button>
+            <button class="btn-action" onclick="RTApp.closeModal()">关闭 ✕</button>
+          </div>
+        </div>
+        ${enemyNoticeHtml}
+        ${abStripHtml}
+        ${scaleHtml}
+        ${tagsHtml}
+        ${auditHtml}
+        <div class="section-heading"><span>完整机制与数值说明（1.7.2.2639 蓝图真值）</span></div>
+        <div style="background:var(--bg-deep);padding:13px 15px;border-radius:6px;border:1px solid var(--border-subtle);line-height:1.78;font-size:14px">${highlightNumbersHtml(f.d)}</div>
+        ${relTableHtml}
+        ${relItemsHtml}
+        ${bdUsesHtml}
+      `);
+    },
+
+    locateFeatureInTable(nid) {
+      const f = FEATURE_BY_ID.get(String(nid));
+      closeModal();
+      state.tab = "builds";
+      state.bdSub = "features";
+      state.featGroup = "all";
+      state.featTag = "all";
+      state.featScaleStat = "all";
+      state.featOnlyBdUsed = false;
+      if (f && !f.pf) state.featIncludeEnemy = true;
+      state.featQuery = f ? f.n : String(nid);
+      state.featPage = 1;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    filterFeaturesByTag(tag) {
+      closeModal();
+      state.tab = "builds";
+      state.bdSub = "features";
+      state.featGroup = "all";
+      state.featTag = tag || "all";
+      state.featScaleStat = "all";
+      state.featQuery = "";
+      state.featPage = 1;
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    setFeaturePage(pg) {
+      state.featPage = Math.max(1, Number(pg) || 1);
+      renderAll();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+
+    resetFeatureFilters() {
+      state.featQuery = "";
+      state.featGroup = "all";
+      state.featTag = "all";
+      state.featScaleStat = "all";
+      state.featOnlyBdUsed = false;
+      state.featIncludeEnemy = false;
+      state.featPage = 1;
       renderAll();
     },
 
@@ -1172,6 +1609,10 @@
     const hitBuilds = (Builds.masterBuilds || [])
       .filter((b) => (b.subject_zh + " " + b.title_zh + " " + b.role_summary_zh).toLowerCase().includes(q))
       .slice(0, 6);
+    const hitFeatures = FEATURE_LIST
+      .filter((f) => (f.n + " " + (f.en || "") + " " + (f.bp || "") + " " + f.d).toLowerCase().includes(q))
+      .sort((a, b) => (Number(b.pf) - Number(a.pf)) || (b.mCnt - a.mCnt) || (b.aCnt - a.aCnt))
+      .slice(0, 14);
     const hitBosses = (Combat.bosses || [])
       .filter((b) => (b.name_zh + " " + b.name_en).toLowerCase().includes(q))
       .slice(0, 6);
@@ -1187,6 +1628,8 @@
       <div>${hitDecs.length ? hitDecs.map((d) => `<span class="entity-chip" onclick="RTApp.openDecisionsWorkspace()">⚖️ 第${d.act}章 · ${esc(d.title_zh)}</span>`).join("") : '<span style="color:var(--text-dim)">无匹配抉择</span>'}</div>
       <div class="section-heading">区域战术步骤命中（${hitSteps.length}）</div>
       <div>${hitSteps.length ? hitSteps.map((s) => `<span class="entity-chip" onclick="RTApp.goStep('${esc(s.step_id)}')">[${esc(s.step_id)}] ${esc(s.location_zh)} · ${esc(s.title_zh)}</span>`).join("") : '<span style="color:var(--text-dim)">无匹配步骤</span>'}</div>
+      <div class="section-heading">能力 · 天赋 · 特性词条命中（${hitFeatures.length}）</div>
+      <div>${hitFeatures.length ? hitFeatures.map((f) => `<span class="entity-chip" onclick="RTApp.openFeature('${esc(f.id)}', event)">📖 ${esc(f.n)}${f.en ? ` <small>(${esc(f.en)})</small>` : ""} <small>[${esc(f.t)}]</small></span>`).join("") : '<span style="color:var(--text-dim)">无匹配能力或天赋词条</span>'}</div>
       <div class="section-heading">玩家可获取装备命中（${hitItems.length}）</div>
       <div>${hitItems.length ? hitItems.map((i) => `<span class="entity-chip" onclick="RTApp.openItem('${esc(i.guid)}')">${esc(i.name)} (${esc(i.cat)} · ${esc(i.actLabel)})</span>`).join("") : '<span style="color:var(--text-dim)">无匹配可获取物品</span>'}</div>
       <div class="section-heading">1–55 核心 BD 与首领命中（${hitBuilds.length + hitBosses.length}）</div>
@@ -4059,9 +4502,11 @@
 
     const masterList = Builds.masterBuilds || [];
     const archiveList = Builds.historicalArchive || [];
+    const pfFeatCount = FEATURE_LIST.filter((f) => f.pf).length;
     const moduleNavHtml = `
       <div class="sb-facet-list">
         <button class="sb-facet-btn ${state.bdSub === "master" ? "active" : ""}" data-bs="master"><span>⚔ 1–55级核心精修 BD</span><span class="sb-count">${masterList.length}套</span></button>
+        <button class="sb-facet-btn ${state.bdSub === "features" ? "active" : ""}" data-bs="features"><span>📖 能力·天赋·特性总表</span><span class="sb-count">${state.featIncludeEnemy ? FEATURE_LIST.length : pfFeatCount}条</span></button>
         <button class="sb-facet-btn ${state.bdSub === "parties" ? "active" : ""}" data-bs="parties"><span>🛡 6人协同配队与检定矩阵</span><span class="sb-count">${(Builds.parties || []).length}套</span></button>
         <button class="sb-facet-btn ${state.bdSub === "starship" ? "active" : ""}" data-bs="starship"><span>🚀 旗舰海战与舰桥六岗位</span><span class="sb-count">3阶</span></button>
         <button class="sb-facet-btn ${state.bdSub === "archive" ? "active" : ""}" data-bs="archive"><span>📚 外部作者历史归档</span><span class="sb-count">${archiveList.length}套</span></button>
@@ -4071,7 +4516,7 @@
     let html = "";
 
     // -----------------------------------------------------------------------
-    // BD SUB 1: 33 MASTER 1-55 BUILDS (Character-Grouped Sidebar + Compact Tier Cheat-Sheet)
+    // BD SUB 1: 33 MASTER 1-55 BUILDS (100% Every Entry Hyperlinked to Feature / Item Modal)
     // -----------------------------------------------------------------------
     if (state.bdSub === "master") {
       const qBd = state.bdQuery.trim().toLowerCase();
@@ -4131,6 +4576,7 @@
       const sp = cur.simulated_lv55_panel || {};
       const dm = sp.derived_combat_metrics || {};
       const reachedLv = bdLevelMarks[cur.build_id] || 0;
+      const bdTermMap = buildContextTermMapForMaster(cur);
 
       const lvRowsAll = cur.level_progression_1_55 || [];
       const lvRowsFiltered = lvRowsAll.filter((r) => {
@@ -4140,16 +4586,27 @@
         return true;
       });
 
+      const t1Nid = cur.tier1_node_id || ROLE_ZH_TO_NID[cur.tier1_archetype_zh] || "";
+      const t2Nid = cur.tier2_node_id || ROLE_ZH_TO_NID[cur.tier2_archetype_zh] || "";
+      const t3Nid = cur.tier3_node_id || ROLE_ZH_TO_NID["典范"] || "981";
+      const hwNid = cur.homeworld_node_id || "";
+      const orNid = cur.origin_node_id || "";
+      const cgNodes = cur.chargen_stat_nodes || [];
+
       html = `
         <div class="card card-gold">
           <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
             <div>
-              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center">
                 <span class="badge badge-gold">${esc(cur.subject_zh)}</span>
                 <span class="badge badge-green">${esc(cur.game_version)} · ${esc(cur.difficulty_target)}</span>
-                <span class="badge badge-cyan">${esc(cur.tier1_archetype_zh)} → ${esc(cur.tier2_archetype_zh)} → 典范</span>
-                ${cur.homeworld_zh ? `<span class="badge badge-dim">${esc(cur.homeworld_zh)}</span>` : ""}
-                ${cur.origin_zh ? `<span class="badge badge-purple">${esc(cur.origin_zh)}</span>` : ""}
+                ${t1Nid ? `<span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('${esc(t1Nid)}', event)" title="点击查看一阶职业说明">${esc(cur.tier1_archetype_zh)}</span>` : `<span class="badge badge-cyan">${esc(cur.tier1_archetype_zh)}</span>`}
+                <span style="color:var(--text-dim);font-size:12px">→</span>
+                ${t2Nid ? `<span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('${esc(t2Nid)}', event)" title="点击查看二阶职业说明">${esc(cur.tier2_archetype_zh)}</span>` : `<span class="badge badge-cyan">${esc(cur.tier2_archetype_zh)}</span>`}
+                <span style="color:var(--text-dim);font-size:12px">→</span>
+                <span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('${esc(t3Nid)}', event)" title="点击查看三阶典范说明">典范</span>
+                ${cur.homeworld_zh ? (hwNid ? `<span class="badge badge-dim clickable-feat" onclick="RTApp.openFeature('${esc(hwNid)}', event)" title="点击查看母星特性与专属天赋">${esc(cur.homeworld_zh)}</span>` : `<span class="badge badge-dim">${esc(cur.homeworld_zh)}</span>`) : ""}
+                ${cur.origin_zh ? (orNid ? `<span class="badge badge-purple clickable-feat" onclick="RTApp.openFeature('${esc(orNid)}', event)" title="点击查看出身特性与专属天赋">${esc(cur.origin_zh)}</span>` : `<span class="badge badge-purple">${esc(cur.origin_zh)}</span>`) : ""}
               </div>
               <h1 class="card-title" style="font-size:21px">${esc(cur.role_summary_zh)}</h1>
               <div style="color:var(--text-dim);font-size:12.5px;margin-top:2px">方案代号：${esc(cur.title_zh)} · 推荐信念：${esc(cur.recommended_conviction_zh)}</div>
@@ -4159,30 +4616,44 @@
               <button class="map-ctrl-btn active" onclick="RTApp.scrollToId('sec-bd-levels')">直达 1–55 加点表 ↓</button>
             </div>
           </div>
-          <div style="padding:10px 12px;background:var(--bg-deep);border-radius:6px;margin:10px 0 8px"><strong>⚡ 实战首轮输出/辅助循环：</strong>${esc(cur.core_turn_rotation_zh)}</div>
-          <div style="padding:8px 12px;background:var(--crimson-bg);border-left:3px solid var(--crimson);font-size:13.5px"><strong>⚠️ 冒险/核心难度避坑：</strong>${esc(cur.core_difficulty_warning_zh)}</div>
+          ${cgNodes.length ? `<div style="margin-top:8px;font-size:13px;color:#72e5ab"><strong>🧬 初始属性加点 (+5)：</strong>${cgNodes.map((cg) => `<span class="badge badge-green clickable-feat" style="margin:2px" onclick="RTApp.openFeature('${esc(cg.node_id)}', event)" title="点击查看属性说明">${esc(cg.name_zh)} +5</span>`).join("")}</div>` : ""}
+          <div style="padding:10px 12px;background:var(--bg-deep);border-radius:6px;margin:10px 0 8px;line-height:1.72"><strong>⚡ 实战首轮输出/辅助循环：</strong>${linkifyBuildProseHtml(cur.core_turn_rotation_zh, bdTermMap)}</div>
+          <div style="padding:8px 12px;background:var(--crimson-bg);border-left:3px solid var(--crimson);font-size:13.5px;line-height:1.7"><strong>⚠️ 冒险/核心难度避坑：</strong>${linkifyBuildProseHtml(cur.core_difficulty_warning_zh, bdTermMap)}</div>
         </div>
 
         <div class="card">
-          <h3 class="card-title" style="font-size:15.5px;margin-bottom:8px">55 级满配模拟战斗面板（含毕业装备固定属性加成）</h3>
+          <h3 class="card-title" style="font-size:15.5px;margin-bottom:8px">55 级满配模拟战斗面板（含毕业装备固定属性加成 · 点击任意属性或技能查看派生规则）</h3>
           <div class="stat-strip">
-            ${Object.entries(sp.characteristics_zh || {})
-              .map(([k, v]) => `<div class="stat-pill"><span class="stat-pill-lbl">${esc(k)}</span><span class="stat-pill-val">${v}</span></div>`)
+            ${(sp.characteristic_nodes && sp.characteristic_nodes.length
+              ? sp.characteristic_nodes
+              : Object.entries(sp.characteristics_zh || {}).map(([k, v]) => ({ stat_zh: k, value: v, node_id: STAT_ZH_TO_NID[k] || "" }))
+            )
+              .map(
+                (st) => `<div class="stat-pill ${st.node_id ? "clickable-feat" : ""}" ${st.node_id ? `onclick="RTApp.openFeature('${esc(st.node_id)}', event)" title="点击查看「${esc(st.stat_zh)}」检定与战斗派生规则"` : ""}>
+                  <span class="stat-pill-lbl">${esc(st.stat_zh)}</span>
+                  <span class="stat-pill-val">${st.value}</span>
+                </div>`
+              )
               .join("")}
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
-            <span class="badge badge-cyan">有效射程命中 ${dm.base_ranged_hit_within_effective_pct}%（暴击溢出 +${dm.ranged_crit_overflow_bonus_pct}%）</span>
-            <span class="badge badge-cyan">远程闪避穿透 -${dm.ranged_dodge_reduction_pct}% / 近战 -${dm.melee_dodge_reduction_pct}%</span>
-            <span class="badge badge-cyan">无甲基础闪避 ${dm.unarmored_base_dodge_pct}%</span>
-            ${(sp.top_skills_zh || []).map((sk) => `<span class="badge badge-green">主修 ${esc(sk.skill_zh)} ${sk.panel_value}（CR45困难检定通过率 ${sk.core_cr45_hard_check_pass_pct}%）</span>`).join("")}
+            <span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('2', event)" title="点击查看弹道技能命中与暴击溢出说明">有效射程命中 ${dm.base_ranged_hit_within_effective_pct}%（暴击溢出 +${dm.ranged_crit_overflow_bonus_pct}%）</span>
+            <span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('4', event)" title="点击查看感知闪避穿透说明">远程闪避穿透 -${dm.ranged_dodge_reduction_pct}% / 近战 -${dm.melee_dodge_reduction_pct}%</span>
+            <span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('3', event)" title="点击查看敏捷基础闪避说明">无甲基础闪避 ${dm.unarmored_base_dodge_pct}%</span>
+            ${(sp.top_skills_zh || [])
+              .map((sk) => {
+                const skNid = sk.node_id || STAT_ZH_TO_NID[sk.skill_zh] || "";
+                return `<span class="badge badge-green ${skNid ? "clickable-feat" : ""}" ${skNid ? `onclick="RTApp.openFeature('${esc(skNid)}', event)" title="点击查看「${esc(sk.skill_zh)}」检定说明"` : ""}>主修 ${esc(sk.skill_zh)} ${sk.panel_value}（CR45困难检定通过率 ${sk.core_cr45_hard_check_pass_pct}%）</span>`;
+              })
+              .join("")}
           </div>
         </div>
 
         <div class="section-heading" id="sec-bd-levels">
-          <span>1–55 级逐级精确加点表${reachedLv ? `（当前标记已升至 Lv ${reachedLv}）` : "（点击任意等级号可书签标记当前培养进度）"}</span>
+          <span>1–55 级逐级精确加点表${reachedLv ? `（当前标记已升至 Lv ${reachedLv}）` : "（点击任意词条打开完整说明页 · 点击等级号可书签标记进度）"}</span>
           <div style="display:flex;gap:6px;flex-wrap:wrap">
             <button class="map-ctrl-btn ${state.bdCompactMode ? "active" : ""}" onclick="RTApp.setBdCompact(true)">⚡ 精简抄作业视图</button>
-            <button class="map-ctrl-btn ${!state.bdCompactMode ? "active" : ""}" onclick="RTApp.setBdCompact(false)">📖 完整词条详解视图</button>
+            <button class="map-ctrl-btn ${!state.bdCompactMode ? "active" : ""}" onclick="RTApp.setBdCompact(false)">📖 展开行内简介视图</button>
           </div>
         </div>
 
@@ -4208,43 +4679,81 @@
         </div>
 
         <table class="lv-table">
-          <thead><tr><th>等级(点此书签)</th><th>职业阶级</th><th>自动获得</th><th>本级选点${state.bdCompactMode ? "（点击任意词条展开完整说明）" : "与机制效果"}</th></tr></thead>
+          <thead><tr><th>等级(点此书签)</th><th>职业阶级</th><th>自动获得（点击查详情）</th><th>本级选点与备选（点击任意词条打开机制说明页）</th></tr></thead>
           <tbody>
             ${lvRowsFiltered
               .map((row) => {
                 const isReached = reachedLv > 0 && row.level <= reachedLv;
                 const isNext = reachedLv > 0 && row.level === reachedLv + 1;
                 const showDesc = !state.bdCompactMode || Boolean(state.bdExpandedLevels[row.level]);
+                const rowTierNid = row.level <= 15 ? t1Nid : row.level <= 35 ? t2Nid : t3Nid;
+                const autoList = row.auto_grants && row.auto_grants.length
+                  ? row.auto_grants
+                  : (row.auto_grants_zh || []).map((nm) => {
+                      const fHit = FEATURE_BY_NAME.get(nm);
+                      return { node_id: fHit ? fHit.id : "", name_zh: nm };
+                    });
                 return `
-                  <tr class="${isNext ? "lv-row-current" : isReached ? "lv-row-reached" : ""}">
+                  <tr id="bd-lv-row-${row.level}" class="${isNext ? "lv-row-current" : isReached ? "lv-row-reached" : ""}">
                     <td class="lv-num" onclick="RTApp.markBdReachedLevel('${esc(cur.build_id)}', ${row.level}, event)" title="点击标记角色已升到 Lv ${row.level}">
                       ${isReached ? "✓ " : isNext ? "▶ " : ""}Lv ${row.level}
                     </td>
-                    <td style="width:110px"><span class="badge badge-dim">${esc(row.tier_zh)}</span></td>
-                    <td style="width:165px">${(row.auto_grants_zh || []).map((a) => `<span class="badge badge-purple" style="margin:1px">${esc(a)}</span>`).join("")}</td>
+                    <td style="width:115px">
+                      <span class="badge badge-dim ${rowTierNid ? "clickable-feat" : ""}" ${rowTierNid ? `onclick="RTApp.openFeature('${esc(rowTierNid)}', event)" title="点击查看职业机制说明"` : ""}>${esc(row.tier_zh)}</span>
+                    </td>
+                    <td style="width:170px">
+                      ${autoList
+                        .map((ag) =>
+                          ag.node_id
+                            ? `<span class="badge badge-purple clickable-feat" style="margin:1px" onclick="RTApp.openFeature('${esc(ag.node_id)}', event)" title="点击查看「${esc(ag.name_zh)}」完整机制说明页">${esc(ag.name_zh)}</span>`
+                            : `<span class="badge badge-purple" style="margin:1px">${esc(ag.name_zh)}</span>`
+                        )
+                        .join("")}
+                    </td>
                     <td onclick="RTApp.toggleBdLevelExpand(${row.level})" style="cursor:pointer">
-                      <div>
-                        ${(row.picks || [])
-                          .map((pk) => {
-                            const [pCls, pTypeLbl] = pickTypeStyle(pk.primary.type_zh);
-                            return `
-                              <span class="pick-chip ${pCls}">
-                                <span>${esc(pk.primary.name_zh)}</span>
-                                <small style="opacity:0.78;font-weight:400">(${esc(pTypeLbl)})</small>
-                              </span>
-                              ${pk.alternatives && pk.alternatives.length ? `<small style="color:var(--text-dim);margin-right:6px">备选:${esc(pk.alternatives.join("/"))}</small>` : ""}
-                            `;
-                          })
-                          .join("")}
+                      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px">
+                        <div style="flex:1">
+                          ${(row.picks || [])
+                            .map((pk) => {
+                              const [pCls, pTypeLbl] = pickTypeStyle(pk.primary.type_zh);
+                              const pNid = pk.primary.node_id !== null && pk.primary.node_id !== undefined ? String(pk.primary.node_id) : "";
+                              const altsRes = pk.alternatives_resolved && pk.alternatives_resolved.length
+                                ? pk.alternatives_resolved
+                                : (pk.alternatives || []).map((anm) => {
+                                    const af = FEATURE_BY_NAME.get(anm);
+                                    return { node_id: af ? af.id : "", name_zh: anm };
+                                  });
+                              return `
+                                <span class="pick-chip ${pCls}" ${pNid ? `onclick="RTApp.openFeature('${esc(pNid)}', event)" title="点击打开「${esc(pk.primary.name_zh)}」完整机制与关联BD说明页"` : ""}>
+                                  <span>${esc(pk.primary.name_zh)}</span>
+                                  <small style="opacity:0.78;font-weight:400">(${esc(pTypeLbl)})</small>
+                                </span>
+                                ${altsRes.length
+                                  ? `<span style="font-size:11.5px;color:var(--text-dim);margin-right:2px">备选:</span>${altsRes
+                                      .map((al) =>
+                                        al.node_id
+                                          ? `<span class="alt-pick-chip" onclick="RTApp.openFeature('${esc(al.node_id)}', event)" title="点击查看备选词条「${esc(al.name_zh)}」说明页">${esc(al.name_zh)}</span>`
+                                          : `<span class="alt-pick-chip">${esc(al.name_zh)}</span>`
+                                      )
+                                      .join("")}`
+                                  : ""}
+                              `;
+                            })
+                            .join("")}
+                        </div>
+                        ${state.bdCompactMode && (row.picks || []).some((pk) => pk.primary.description_zh)
+                          ? `<span style="font-size:11px;color:var(--text-dim);white-space:nowrap;padding-top:3px" title="点击行空白处展开/收起行内效果摘要">${showDesc ? "▴收起" : "▾摘要"}</span>`
+                          : ""}
                       </div>
                       ${showDesc
                         ? (row.picks || [])
                             .filter((pk) => pk.primary.description_zh)
-                            .map(
-                              (pk) => `<div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;padding-left:8px;border-left:2px solid var(--border-gold)">
-                                <strong style="color:var(--gold-bright)">${esc(pk.primary.name_zh)}：</strong>${nl2br(pk.primary.description_zh.slice(0, 260))}
-                              </div>`
-                            )
+                            .map((pk) => {
+                              const pNid = pk.primary.node_id !== null && pk.primary.node_id !== undefined ? String(pk.primary.node_id) : "";
+                              return `<div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;padding-left:8px;border-left:2px solid var(--border-gold)">
+                                <strong style="color:var(--gold-bright);cursor:pointer" ${pNid ? `onclick="RTApp.openFeature('${esc(pNid)}', event)"` : ""}>${esc(pk.primary.name_zh)} ↗：</strong>${nl2br(pk.primary.description_zh.slice(0, 260))}
+                              </div>`;
+                            })
                             .join("")
                         : ""}
                     </td>
@@ -4289,6 +4798,292 @@
     }
 
     // -----------------------------------------------------------------------
+    // BD SUB 1.5: UNIFIED ABILITY / TALENT / FEATURE COMPENDIUM TABLE (3,136 Entries)
+    // -----------------------------------------------------------------------
+    else if (state.bdSub === "features") {
+      const basePool = state.featIncludeEnemy ? FEATURE_LIST : FEATURE_LIST.filter((f) => f.pf);
+      const enemyHiddenCount = FEATURE_LIST.length - pfFeatCount;
+
+      const grpCounts = { all: basePool.length };
+      const tagCounts = {};
+      const scaleCounts = {};
+      basePool.forEach((f) => {
+        grpCounts[f.grp] = (grpCounts[f.grp] || 0) + 1;
+        (f.tags || []).forEach((tg) => {
+          tagCounts[tg] = (tagCounts[tg] || 0) + 1;
+        });
+        (f.scale || []).forEach((sc) => {
+          scaleCounts[sc.node_id] = (scaleCounts[sc.node_id] || 0) + 1;
+        });
+      });
+
+      const qF = state.featQuery.trim().toLowerCase();
+      const filteredFeats = basePool
+        .filter((f) => {
+          if (state.featGroup !== "all" && f.grp !== state.featGroup) return false;
+          if (state.featTag !== "all" && !(f.tags || []).includes(state.featTag)) return false;
+          if (state.featScaleStat !== "all" && !(f.scale || []).some((sc) => String(sc.node_id) === state.featScaleStat)) return false;
+          if (state.featOnlyBdUsed && !f.mCnt && !f.aCnt) return false;
+          if (!qF) return true;
+          const hay = (
+            "#" + f.id + " " + f.n + " " + (f.en || "") + " " + (f.bp || "") + " " + f.t + " " + f.d + " " + (f.tags || []).join(" ")
+          ).toLowerCase();
+          return hay.includes(qF);
+        })
+        .sort((a, b) => {
+          if (state.featSort === "master_hot") {
+            return (b.mCnt - a.mCnt) || (b.aCnt - a.aCnt) || (a.ord - b.ord);
+          }
+          if (state.featSort === "archive_hot") {
+            return (b.aCnt - a.aCnt) || (b.mCnt - a.mCnt) || (a.ord - b.ord);
+          }
+          return a.ord - b.ord;
+        });
+
+      const pageSize = 48;
+      const totalPages = Math.max(1, Math.ceil(filteredFeats.length / pageSize));
+      if (state.featPage > totalPages) state.featPage = totalPages;
+      const pageStart = (state.featPage - 1) * pageSize;
+      const pageRows = filteredFeats.slice(pageStart, pageStart + pageSize);
+
+      const archTagGroups = [
+        {
+          label: "⚔ 16 大基础/进阶/典范职业",
+          tags: ["战士", "军官", "特工", "士兵", "刀锋舞者", "监察官", "狂信徒", "首席战士", "先锋", "战术专家", "刺客", "赏金猎人", "战略大师", "行刑者", "格雷托", "典范"],
+        },
+        {
+          label: "🔮 灵能五大学派与使仆协议",
+          tags: ["生物系灵能", "占卜系灵能", "炎术系灵能", "圣言系灵能", "控心系灵能", "灵能通用", "使仆体系（DLC2）"],
+        },
+        {
+          label: "🌍 母星 · 出身 · 通用与同伴池",
+          tags: ["通用天赋池", "帝国世界", "死亡世界", "铸造世界", "要塞世界", "巢都世界", "虚空之子", "贵族", "海军军官", "星界军指挥官", "政委", "犯罪领主", "国教牧师", "法务官（DLC2）", "操纵者（DLC3）", "导航者", "战斗修女", "技术神甫", "拜死教刺客（DLC1）", "圣迹士（DLC4）", "阿斯塔特", "灵族/暗灵族", "同伴专属"],
+        },
+      ];
+
+      const scaleStatOptions = [
+        ["9", "武器技能"], ["2", "弹道技能"], ["5", "力量"], ["8", "坚韧"], ["3", "敏捷"],
+        ["7", "智力"], ["4", "感知"], ["10", "意志"], ["6", "社交"], ["20", "医疗"], ["17", "逻辑"],
+      ];
+
+      sidebar.innerHTML = `
+        <div class="sidebar-controls">
+          ${moduleNavHtml}
+          <input type="text" id="featSearchInp" placeholder="搜中英文名 / 效果 / #编号 / 蓝图Key..." value="${esc(state.featQuery)}">
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-sec);margin-top:4px;cursor:pointer">
+            <input type="checkbox" id="featOnlyBdChk" ${state.featOnlyBdUsed ? "checked" : ""}>仅看实战 BD 已选用的热门词条
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-sec);margin-top:2px;cursor:pointer">
+            <input type="checkbox" id="featEnemyChk" ${state.featIncludeEnemy ? "checked" : ""}>包含敌方技能与底层状态 (+${enemyHiddenCount})
+          </label>
+        </div>
+        <div class="sidebar-list">
+          <div class="sb-section">
+            <div class="sb-section-title"><span>📂 按词条类型筛选</span></div>
+            <div class="sb-facet-list">
+              ${FEATURE_UI_GROUPS.map(
+                ([gk, glbl]) => `
+                  <button class="sb-facet-btn ${state.featGroup === gk ? "active" : ""}" data-fgrp="${gk}">
+                    <span>${glbl}</span>
+                    <span class="sb-count">${grpCounts[gk] || 0}</span>
+                  </button>
+                `
+              ).join("")}
+            </div>
+          </div>
+
+          <div class="sb-section">
+            <div class="sb-section-title">
+              <span>🏷 按所属职业 / 体系筛选</span>
+              ${state.featTag !== "all" ? `<span style="color:var(--gold-bright);cursor:pointer;font-size:11px" data-ftag="all">清除</span>` : ""}
+            </div>
+            ${archTagGroups
+              .map(
+                (grp) => `
+                  <div style="font-size:11px;color:var(--text-dim);padding:4px 2px 3px;font-weight:700">${esc(grp.label)}</div>
+                  <div class="sb-tag-wrap" style="margin-bottom:6px">
+                    ${grp.tags
+                      .filter((tg) => tagCounts[tg])
+                      .map(
+                        (tg) => `<button class="sb-tag-pill ${state.featTag === tg ? "active" : ""}" data-ftag="${esc(tg)}">${esc(tg)} <small>(${tagCounts[tg]})</small></button>`
+                      )
+                      .join("")}
+                  </div>
+                `
+              )
+              .join("")}
+          </div>
+
+          <div class="sb-section">
+            <div class="sb-section-title">
+              <span>📈 按受益属性缩放筛选</span>
+              ${state.featScaleStat !== "all" ? `<span style="color:var(--gold-bright);cursor:pointer;font-size:11px" data-fscale="all">清除</span>` : ""}
+            </div>
+            <div class="sb-tag-wrap">
+              <button class="sb-tag-pill ${state.featScaleStat === "all" ? "active" : ""}" data-fscale="all">不限缩放</button>
+              ${scaleStatOptions
+                .filter(([sid]) => scaleCounts[sid])
+                .map(
+                  ([sid, slbl]) => `<button class="sb-tag-pill ${state.featScaleStat === sid ? "active" : ""}" data-fscale="${sid}">${esc(slbl)} <small>(${scaleCounts[sid]})</small></button>`
+                )
+                .join("")}
+            </div>
+          </div>
+        </div>
+      `;
+
+      const hasActiveFilters =
+        state.featQuery || state.featGroup !== "all" || state.featTag !== "all" || state.featScaleStat !== "all" || state.featOnlyBdUsed || state.featIncludeEnemy;
+
+      const pagerHtml =
+        totalPages > 1
+          ? `<div class="pagination-bar">
+              <div style="font-size:12.5px;color:var(--text-sec)">
+                显示第 <strong>${pageStart + 1}–${Math.min(filteredFeats.length, pageStart + pageSize)}</strong> 条 / 共匹配 <strong>${filteredFeats.length}</strong> 条词条（第 ${state.featPage} / ${totalPages} 页）
+              </div>
+              <div style="display:flex;gap:5px;flex-wrap:wrap">
+                <button class="map-ctrl-btn" ${state.featPage <= 1 ? "disabled" : ""} onclick="RTApp.setFeaturePage(1)">« 首页</button>
+                <button class="map-ctrl-btn" ${state.featPage <= 1 ? "disabled" : ""} onclick="RTApp.setFeaturePage(${state.featPage - 1})">‹ 上一页</button>
+                <button class="map-ctrl-btn active">第 ${state.featPage} / ${totalPages} 页</button>
+                <button class="map-ctrl-btn" ${state.featPage >= totalPages ? "disabled" : ""} onclick="RTApp.setFeaturePage(${state.featPage + 1})">下一页 ›</button>
+                <button class="map-ctrl-btn" ${state.featPage >= totalPages ? "disabled" : ""} onclick="RTApp.setFeaturePage(${totalPages})">末页 »</button>
+              </div>
+            </div>`
+          : "";
+
+      const featTypeChip = (f) => {
+        const [pCls] = pickTypeStyle(f.t);
+        return `<span class="pick-chip ${pCls}" style="padding:1px 7px;font-size:11.5px;margin:0">${esc(f.t)}</span>`;
+      };
+
+      html = `
+        <div class="card card-gold" style="padding:13px 16px">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <div>
+              <h1 class="card-title" style="font-size:19.5px">📖 能力 · 天赋 · 职业 · 母星 · 出身 · 属性与状态资料总表（匹配 ${filteredFeats.length} 条）</h1>
+              <div style="font-size:12.5px;color:var(--text-sec);margin-top:3px">
+                1.7.2.2639 全蓝图双语对齐 · 点击任意词条可查阅完整动态公式、前置/互斥派生关系链、关联装备及选用该词条的全部实战 BD。
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+              <select id="featSortSel" style="padding:5px 8px;font-size:12.5px">
+                <option value="master_hot" ${state.featSort === "master_hot" ? "selected" : ""}>排序：核心 BD 选用热度 ↓</option>
+                <option value="archive_hot" ${state.featSort === "archive_hot" ? "selected" : ""}>排序：历史归档选用热度 ↓</option>
+                <option value="id_asc" ${state.featSort === "id_asc" ? "selected" : ""}>排序：分类与原始编号 ↑</option>
+              </select>
+              <button class="map-ctrl-btn ${state.featView === "table" ? "active" : ""}" id="featViewTblBtn">📋 紧凑资料总表</button>
+              <button class="map-ctrl-btn ${state.featView === "cards" ? "active" : ""}" id="featViewCardBtn">🃏 详解卡片视图</button>
+              ${hasActiveFilters ? `<button class="map-ctrl-btn" onclick="RTApp.resetFeatureFilters()">↺ 重置筛选</button>` : ""}
+            </div>
+          </div>
+          ${state.featGroup !== "all" || state.featTag !== "all" || state.featScaleStat !== "all"
+            ? `<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;font-size:12px">
+                ${state.featGroup !== "all" ? `<span class="badge badge-gold">类型：${esc(FEATURE_GROUP_LABEL[state.featGroup] || state.featGroup)}</span>` : ""}
+                ${state.featTag !== "all" ? `<span class="badge badge-cyan">体系：${esc(state.featTag)}</span>` : ""}
+                ${state.featScaleStat !== "all" ? `<span class="badge badge-green">受益缩放：${esc((FEATURE_BY_ID.get(state.featScaleStat) || {}).n || state.featScaleStat)}</span>` : ""}
+              </div>`
+            : ""}
+        </div>
+
+        ${pagerHtml}
+
+        ${state.featView === "table"
+          ? `<table class="lv-table">
+              <thead>
+                <tr>
+                  <th style="width:92px">编号 / 类别</th>
+                  <th style="width:205px">词条名称（中 / 英）</th>
+                  <th style="width:130px">消耗 / 射程 / 缩放</th>
+                  <th style="width:170px">所属体系与解锁来源</th>
+                  <th>机制效果摘要（点击行打开完整说明页）</th>
+                  <th style="width:110px">实战BD选用</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${pageRows
+                  .map((f) => {
+                    const ab0 = f.ab && f.ab[0] ? f.ab[0] : null;
+                    return `
+                      <tr style="cursor:pointer" onclick="RTApp.openFeature('${esc(f.id)}', event)">
+                        <td>
+                          <div style="font-family:var(--font-mono);font-size:11.5px;color:var(--text-dim);margin-bottom:3px">#${esc(f.id)}</div>
+                          ${featTypeChip(f)}
+                        </td>
+                        <td>
+                          <strong style="color:var(--gold-bright);font-size:14px">${esc(f.n)}</strong>
+                          ${f.en ? `<div style="font-size:11.5px;color:var(--text-dim);margin-top:2px">${esc(f.en)}</div>` : ""}
+                          ${!f.pf ? `<span class="badge badge-red" style="margin-top:3px">敌方/底层</span>` : ""}
+                        </td>
+                        <td style="font-size:12px">
+                          ${ab0 ? `<div><span class="badge badge-gold">${ab0.ap} AP</span> <span style="color:var(--text-sec)">${esc(ab0.range_zh)}</span></div>` : ""}
+                          ${(f.scale || []).length
+                            ? `<div style="margin-top:3px">${f.scale
+                                .map(
+                                  (sc) => `<span class="badge badge-green clickable-feat" style="margin:1px" onclick="RTApp.openFeature('${esc(sc.node_id)}', event)">📈${esc(sc.name_zh)}</span>`
+                                )
+                                .join("")}</div>`
+                            : !ab0
+                            ? `<span style="color:var(--text-dim)">被动 / 常驻</span>`
+                            : ""}
+                        </td>
+                        <td style="font-size:12px">
+                          <div>${(f.tags || []).slice(0, 3).map((tg) => `<span class="badge badge-cyan clickable-feat" style="margin:1px" onclick="event.stopPropagation();RTApp.filterFeaturesByTag('${esc(tg)}')">${esc(tg)}</span>`).join("")}</div>
+                          ${f.fixLv ? `<div style="color:#72e5ab;margin-top:3px">${esc(f.fixLv.slice(0, 34))}</div>` : f.cond ? `<div style="color:#cfb2ff;margin-top:3px">前置：${esc(f.cond.slice(0, 36))}</div>` : ""}
+                        </td>
+                        <td style="font-size:13px;color:var(--text-sec);line-height:1.62">
+                          ${highlightNumbersHtml(f.d.length > 165 ? f.d.slice(0, 165) + "…" : f.d)}
+                        </td>
+                        <td style="font-size:12px">
+                          ${f.mCnt ? `<div><span class="badge badge-green">核心BD ×${f.mCnt}</span></div>` : ""}
+                          ${f.aCnt ? `<div style="margin-top:3px"><span class="badge badge-dim">归档 ×${f.aCnt}</span></div>` : ""}
+                          ${!f.mCnt && !f.aCnt ? `<span style="color:var(--text-dim)">—</span>` : ""}
+                        </td>
+                      </tr>
+                    `;
+                  })
+                  .join("")}
+              </tbody>
+            </table>`
+          : `<div class="grid-2">
+              ${pageRows
+                .map((f) => {
+                  const ab0 = f.ab && f.ab[0] ? f.ab[0] : null;
+                  return `
+                    <div class="item-card-v2" style="cursor:pointer" onclick="RTApp.openFeature('${esc(f.id)}', event)">
+                      <div>
+                        <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+                          <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+                            ${featTypeChip(f)}
+                            <span class="badge badge-dim">#${esc(f.id)}</span>
+                            ${ab0 ? `<span class="badge badge-gold">${ab0.ap} AP · ${esc(ab0.range_zh)}</span>` : ""}
+                          </div>
+                          <div>
+                            ${f.mCnt ? `<span class="badge badge-green">核心BD ×${f.mCnt}</span>` : ""}
+                            ${f.aCnt ? `<span class="badge badge-dim">归档 ×${f.aCnt}</span>` : ""}
+                          </div>
+                        </div>
+                        <strong style="font-size:16px;color:var(--gold-bright)">${esc(f.n)}</strong>
+                        ${f.en ? `<span style="font-size:12px;color:var(--text-dim);margin-left:6px">${esc(f.en)}</span>` : ""}
+                        <div style="margin-top:6px;font-size:13px;color:var(--text-sec);line-height:1.65">
+                          ${highlightNumbersHtml(f.d.length > 210 ? f.d.slice(0, 210) + "…" : f.d)}
+                        </div>
+                      </div>
+                      <div class="item-acq-footer">
+                        ${(f.tags || []).slice(0, 4).map((tg) => `<span class="badge badge-cyan clickable-feat" onclick="event.stopPropagation();RTApp.filterFeaturesByTag('${esc(tg)}')">${esc(tg)}</span>`).join("")}
+                        ${(f.scale || []).map((sc) => `<span class="badge badge-green clickable-feat" onclick="RTApp.openFeature('${esc(sc.node_id)}', event)">📈${esc(sc.name_zh)}</span>`).join("")}
+                        ${(f.mUses || []).slice(0, 2).map((u) => `<span class="entity-chip" onclick="event.stopPropagation();RTApp.goBuild('${esc(u.build_id)}', ${u.first_level || 0})">⚔ ${esc(u.subject_zh)}</span>`).join("")}
+                      </div>
+                    </div>
+                  `;
+                })
+                .join("")}
+            </div>`}
+
+        ${pagerHtml}
+      `;
+    }
+
+    // -----------------------------------------------------------------------
     // BD SUB 2: 4 CORE 6-PERSON PARTIES + 13-SKILL COVERAGE MATRIX
     // -----------------------------------------------------------------------
     else if (state.bdSub === "parties") {
@@ -4325,8 +5120,11 @@
               <table class="skill-matrix-table">
                 <thead>
                   <tr>
-                    <th style="text-align:left;min-width:95px">队员 / 检定分工</th>
-                    ${ALL_13_SKILLS.map((sk) => `<th>${esc(sk.replace("知识", ""))}</th>`).join("")}
+                    <th style="text-align:left;min-width:95px">队员 / 检定分工（点列名看规则）</th>
+                    ${ALL_13_SKILLS.map((sk) => {
+                      const skNid = STAT_ZH_TO_NID[sk] || "";
+                      return `<th class="${skNid ? "clickable-feat" : ""}" ${skNid ? `onclick="RTApp.openFeature('${esc(skNid)}', event)" title="点击查看「${esc(sk)}」检定说明"` : ""}>${esc(sk.replace("知识", ""))}</th>`;
+                    }).join("")}
                   </tr>
                 </thead>
                 <tbody>
@@ -4334,10 +5132,11 @@
                     .map((m) => {
                       const assignedSet = new Set(m.assigned_skills || []);
                       return `<tr>
-                        <td style="text-align:left;font-weight:700;color:var(--gold-bright)">#${m.slot} ${esc(m.character)}</td>
+                        <td style="text-align:left;font-weight:700;color:var(--gold-bright);cursor:pointer" onclick="RTApp.goBuild('${esc(m.recommended_build_id)}')">#${m.slot} ${esc(m.character)} ↗</td>
                         ${ALL_13_SKILLS.map((sk) => {
                           const hit = assignedSet.has(sk);
-                          return `<td class="${hit ? "skill-cell-hit" : ""}">${hit ? "✓ 主修" : "·"}</td>`;
+                          const skNid = STAT_ZH_TO_NID[sk] || "";
+                          return `<td class="${hit ? "skill-cell-hit clickable-feat" : ""}" ${hit && skNid ? `onclick="RTApp.openFeature('${esc(skNid)}', event)"` : ""}>${hit ? "✓ 主修" : "·"}</td>`;
                         }).join("")}
                       </tr>`;
                     })
@@ -4356,7 +5155,7 @@
                   <h2 class="card-title" style="margin-top:6px">${esc(p.name_zh)}</h2>
                 </div>
               </div>
-              <div style="font-size:13px;color:#cfb2ff;margin-bottom:10px">🔮 <strong>亚空间障壁策略：</strong>${esc(p.veil_budget_policy)}</div>
+              <div style="font-size:13px;color:#cfb2ff;margin-bottom:10px">🔮 <strong>亚空间障壁策略：</strong>${linkifyBuildProseHtml(p.veil_budget_policy)}</div>
               <div class="grid-3">
                 ${p.members
                   .map(
@@ -4366,8 +5165,13 @@
                           <strong style="color:var(--gold-bright)">#${m.slot} ${esc(m.character)}</strong>
                           <span class="entity-chip" onclick="RTApp.goBuild('${esc(m.recommended_build_id)}')">1–55加点 ↗</span>
                         </div>
-                        <div style="font-size:13px;margin-top:4px;color:var(--text-sec)">${esc(m.role)}</div>
-                        <div style="margin-top:6px">${m.assigned_skills.map((sk) => `<span class="badge badge-cyan" style="margin:1px">${esc(sk)}</span>`).join("")}</div>
+                        <div style="font-size:13px;margin-top:4px;color:var(--text-sec)">${linkifyBuildProseHtml(m.role)}</div>
+                        <div style="margin-top:6px">${m.assigned_skills
+                          .map((sk) => {
+                            const skNid = STAT_ZH_TO_NID[sk] || "";
+                            return `<span class="badge badge-cyan ${skNid ? "clickable-feat" : ""}" style="margin:1px" ${skNid ? `onclick="RTApp.openFeature('${esc(skNid)}', event)" title="点击查看「${esc(sk)}」检定说明"` : ""}>${esc(sk)}</span>`;
+                          })
+                          .join("")}</div>
                       </div>
                     `
                   )
@@ -4375,9 +5179,9 @@
               </div>
               <div class="section-heading" style="margin-top:14px"><span>13 项技能检定职责分工矩阵表</span></div>
               ${matrixHtml}
-              <div style="margin-top:10px;font-size:13px;color:#72e5ab">🛡 <strong>孤品装备零冲突分配：</strong>${esc(p.gear_conflict_resolution)}</div>
+              <div style="margin-top:10px;font-size:13px;color:#72e5ab">🛡 <strong>孤品装备零冲突分配：</strong>${linkifyBuildProseHtml(p.gear_conflict_resolution)}</div>
               <div class="section-heading" style="margin-top:12px"><span>冒险/核心难度第 1 回合标准行动轴</span></div>
-              ${p.round1_action_axis.map((step) => `<div class="phase-row" style="font-size:13.5px">${esc(step)}</div>`).join("")}
+              ${p.round1_action_axis.map((step) => `<div class="phase-row" style="font-size:13.5px">${linkifyBuildProseHtml(step)}</div>`).join("")}
             </div>
           `;
         })
@@ -4428,9 +5232,17 @@
             .map(
               (p) => `
                 <div class="card" style="margin:0">
-                  <div style="display:flex;justify-content:space-between">
+                  <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap">
                     <strong style="color:var(--gold-bright)">${esc(p.post_zh)}</strong>
-                    <span class="badge badge-cyan">关联技能：${esc(p.governing_skill_zh)}</span>
+                    <div>
+                      ${(p.governing_skill_zh || "")
+                        .split(/\s*\/\s*/)
+                        .map((sk) => {
+                          const skNid = STAT_ZH_TO_NID[sk.trim()] || "";
+                          return `<span class="badge badge-cyan ${skNid ? "clickable-feat" : ""}" style="margin:1px" ${skNid ? `onclick="RTApp.openFeature('${esc(skNid)}', event)" title="点击查看属性/技能说明"` : ""}>${esc(sk.trim())}</span>`;
+                        })
+                        .join("")}
+                    </div>
                   </div>
                   <div style="margin-top:6px;font-size:13px;color:#72e5ab"><strong>最优人选：</strong>${p.best_companions.map(esc).join("、")}</div>
                   <div style="margin-top:4px;font-size:13px;color:var(--text-sec)"><strong>核心专长：</strong>${esc(p.core_key_abilities)}</div>
@@ -4458,7 +5270,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // BD SUB 4: 198 EXTERNAL ARCHIVE BUILDS (Full Per-Level 1..55 Progression + Faceted Sidebar)
+    // BD SUB 4: 198 EXTERNAL ARCHIVE BUILDS (Full Per-Level 1..55 Progression + 100% Clickable Links)
     // -----------------------------------------------------------------------
     else {
       const q = state.archiveQuery.trim().toLowerCase();
@@ -4573,22 +5385,35 @@
           if (state.bdTierTab === "t3") return r.lv >= 36;
           return true;
         });
-        const getCatNode = (nid) => NODE_CATALOG[String(nid)] || { n: String(nid), t: "天赋", d: "" };
-        const chargenList = (curArch.chargen_nids || []).map((nid) => getCatNode(nid).n);
+        const getCatNode = (nid) => {
+          const k = String(nid);
+          const fObj = FEATURE_BY_ID.get(k);
+          if (fObj) return { id: k, n: fObj.n, t: fObj.t, d: fObj.d };
+          const cObj = NODE_CATALOG[k];
+          return cObj ? { id: k, n: cObj.n, t: cObj.t, d: cObj.d } : { id: k, n: k, t: "天赋", d: "" };
+        };
+        const chargenNodes = (curArch.chargen_nids || []).map((nid) => getCatNode(nid));
         const kitEntries = Object.entries(curArch.gear_kit || {});
         const coreGearList = curArch.core_gear || [];
+        const archT1Nid = curArch.tier1_node_id || ROLE_ZH_TO_NID[curArch.tier1_zh] || "";
+        const archT2Nid = curArch.tier2_node_id || ROLE_ZH_TO_NID[curArch.tier2_zh] || "";
+        const archT3Nid = curArch.tier3_node_id || (curArch.tier3_zh ? ROLE_ZH_TO_NID[curArch.tier3_zh] || "981" : "");
+        const archHwNid = curArch.homeworld_node_id || "";
+        const archOrNid = curArch.origin_node_id || "";
 
         html = `
           <div class="card card-gold">
             <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start">
               <div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px">
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;align-items:center">
                   <button class="map-ctrl-btn" onclick="RTApp.closeArchiveBuild()">← 返回全部归档 (${rows.length})</button>
                   <span class="badge badge-gold">${esc(curArch.subject_zh)}</span>
                   <span class="badge ${bCls}">${esc(curArch.compatibility_badge_zh)}</span>
-                  ${curArch.tier1_zh ? `<span class="badge badge-cyan">${esc(curArch.tier1_zh)}${curArch.tier2_zh ? " → " + esc(curArch.tier2_zh) : ""}${curArch.tier3_zh ? " → " + esc(curArch.tier3_zh) : ""}</span>` : ""}
-                  ${curArch.homeworld_zh ? `<span class="badge badge-dim">${esc(curArch.homeworld_zh)}</span>` : ""}
-                  ${curArch.origin_zh ? `<span class="badge badge-purple">${esc(curArch.origin_zh)}</span>` : ""}
+                  ${curArch.tier1_zh ? (archT1Nid ? `<span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('${esc(archT1Nid)}', event)">${esc(curArch.tier1_zh)}</span>` : `<span class="badge badge-cyan">${esc(curArch.tier1_zh)}</span>`) : ""}
+                  ${curArch.tier2_zh ? `<span style="color:var(--text-dim);font-size:12px">→</span>${archT2Nid ? `<span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('${esc(archT2Nid)}', event)">${esc(curArch.tier2_zh)}</span>` : `<span class="badge badge-cyan">${esc(curArch.tier2_zh)}</span>`}` : ""}
+                  ${curArch.tier3_zh ? `<span style="color:var(--text-dim);font-size:12px">→</span>${archT3Nid ? `<span class="badge badge-cyan clickable-feat" onclick="RTApp.openFeature('${esc(archT3Nid)}', event)">${esc(curArch.tier3_zh)}</span>` : `<span class="badge badge-cyan">${esc(curArch.tier3_zh)}</span>`}` : ""}
+                  ${curArch.homeworld_zh ? (archHwNid ? `<span class="badge badge-dim clickable-feat" onclick="RTApp.openFeature('${esc(archHwNid)}', event)">${esc(curArch.homeworld_zh)}</span>` : `<span class="badge badge-dim">${esc(curArch.homeworld_zh)}</span>`) : ""}
+                  ${curArch.origin_zh ? (archOrNid ? `<span class="badge badge-purple clickable-feat" onclick="RTApp.openFeature('${esc(archOrNid)}', event)">${esc(curArch.origin_zh)}</span>` : `<span class="badge badge-purple">${esc(curArch.origin_zh)}</span>`) : ""}
                 </div>
                 <h1 class="card-title" style="font-size:20.5px">${esc(curArch.title_zh)}</h1>
                 <div style="color:var(--text-dim);font-size:12.5px;margin-top:3px">
@@ -4601,19 +5426,19 @@
                 ${allLvRows.length ? `<button class="map-ctrl-btn active" onclick="RTApp.scrollToId('sec-arch-levels')">直达逐级加点表 ↓</button>` : ""}
               </div>
             </div>
-            ${chargenList.length ? `<div style="margin-top:8px;font-size:13px;color:#72e5ab"><strong>🧬 建卡初始属性分配 (+5)：</strong>${chargenList.map((nm) => `<span class="badge badge-green" style="margin:2px">${esc(nm)}</span>`).join("")}</div>` : ""}
+            ${chargenNodes.length ? `<div style="margin-top:8px;font-size:13px;color:#72e5ab"><strong>🧬 建卡初始属性分配 (+5)：</strong>${chargenNodes.map((cn) => `<span class="badge badge-green clickable-feat" style="margin:2px" onclick="RTApp.openFeature('${esc(cn.id)}', event)">${esc(cn.n)}</span>`).join("")}</div>` : ""}
             <div style="padding:8px 12px;background:var(--bg-deep);border-left:3px solid var(--gold);border-radius:4px;margin-top:10px;font-size:13px;color:var(--text-sec)">
               <strong>版本兼容性核查：</strong>${esc(curArch.compatibility_note_zh)}
             </div>
-            ${curArch.note_zh ? `<div style="padding:10px 12px;background:var(--bg-deep);border-radius:6px;margin-top:8px;font-size:13.5px;line-height:1.7;color:#8ad2fc"><strong>📝 原作者构筑说明与实战要点：</strong><br>${nl2br(curArch.note_zh)}</div>` : ""}
+            ${curArch.note_zh ? `<div style="padding:10px 12px;background:var(--bg-deep);border-radius:6px;margin-top:8px;font-size:13.5px;line-height:1.7;color:#8ad2fc"><strong>📝 原作者构筑说明与实战要点：</strong><br>${linkifyBuildProseHtml(curArch.note_zh)}</div>` : ""}
           </div>
 
           ${allLvRows.length ? `
             <div class="section-heading" id="sec-arch-levels">
-              <span>Lv 1–${curArch.max_level} 逐级精确加点表${reachedLv ? `（当前标记已升至 Lv ${reachedLv}）` : "（点击任意等级号可书签标记进度）"}</span>
+              <span>Lv 1–${curArch.max_level} 逐级精确加点表${reachedLv ? `（当前标记已升至 Lv ${reachedLv}）` : "（点击任意词条打开完整说明页 · 点击等级号可书签标记进度）"}</span>
               <div style="display:flex;gap:6px;flex-wrap:wrap">
                 <button class="map-ctrl-btn ${state.bdCompactMode ? "active" : ""}" onclick="RTApp.setBdCompact(true)">⚡ 精简抄作业视图</button>
-                <button class="map-ctrl-btn ${!state.bdCompactMode ? "active" : ""}" onclick="RTApp.setBdCompact(false)">📖 完整词条详解视图</button>
+                <button class="map-ctrl-btn ${!state.bdCompactMode ? "active" : ""}" onclick="RTApp.setBdCompact(false)">📖 展开行内简介视图</button>
               </div>
             </div>
 
@@ -4639,26 +5464,36 @@
             </div>
 
             <table class="lv-table">
-              <thead><tr><th>等级(点此书签)</th><th>职业阶级</th><th>自动获得</th><th>本级选点${state.bdCompactMode ? "（点击任意行展开完整词条说明）" : "与机制效果"}</th></tr></thead>
+              <thead><tr><th>等级(点此书签)</th><th>职业阶级</th><th>自动获得（点击查详情）</th><th>本级选点与备选（点击任意词条打开机制说明页）</th></tr></thead>
               <tbody>
                 ${lvRowsFiltered
                   .map((row) => {
                     const lv = row.lv;
                     const tierLbl = lv <= 15 ? `一阶 · ${curArch.tier1_zh || "基础"}` : lv <= 35 ? `二阶 · ${curArch.tier2_zh || "进阶"}` : "三阶 · 典范";
+                    const rowTierNid = lv <= 15 ? archT1Nid : lv <= 35 ? archT2Nid : (archT3Nid || "981");
                     const isReached = reachedLv > 0 && lv <= reachedLv;
                     const isNext = reachedLv > 0 && lv === reachedLv + 1;
                     const showDesc = !state.bdCompactMode || Boolean(state.bdExpandedLevels[lv]);
                     const resolvedPicks = (row.picks || []).map((arr) => {
                       const nodes = arr.map(getCatNode);
-                      return { primary: nodes[0], alts: nodes.slice(1).map((x) => x.n) };
+                      return { primary: nodes[0], alts: nodes.slice(1) };
                     });
                     return `
                       <tr class="${isNext ? "lv-row-current" : isReached ? "lv-row-reached" : ""}">
                         <td class="lv-num" onclick="RTApp.markBdReachedLevel('${esc(archMarkKey)}', ${lv}, event)" title="点击标记已升至 Lv ${lv}">
                           ${isReached ? "✓ " : isNext ? "▶ " : ""}Lv ${lv}
                         </td>
-                        <td style="width:115px"><span class="badge badge-dim">${esc(tierLbl)}</span></td>
-                        <td style="width:165px">${(row.auto || []).map((aid) => `<span class="badge badge-purple" style="margin:1px">${esc(getCatNode(aid).n)}</span>`).join("")}</td>
+                        <td style="width:115px">
+                          <span class="badge badge-dim ${rowTierNid ? "clickable-feat" : ""}" ${rowTierNid ? `onclick="RTApp.openFeature('${esc(rowTierNid)}', event)"` : ""}>${esc(tierLbl)}</span>
+                        </td>
+                        <td style="width:170px">
+                          ${(row.auto || [])
+                            .map((aid) => {
+                              const an = getCatNode(aid);
+                              return `<span class="badge badge-purple clickable-feat" style="margin:1px" onclick="RTApp.openFeature('${esc(an.id)}', event)" title="点击查看「${esc(an.n)}」说明页">${esc(an.n)}</span>`;
+                            })
+                            .join("")}
+                        </td>
                         <td onclick="RTApp.toggleBdLevelExpand(${lv})" style="cursor:pointer">
                           <div>
                             ${resolvedPicks.length
@@ -4666,11 +5501,15 @@
                                   .map((pk) => {
                                     const [pCls, pTypeLbl] = pickTypeStyle(pk.primary.t);
                                     return `
-                                      <span class="pick-chip ${pCls}">
+                                      <span class="pick-chip ${pCls}" onclick="RTApp.openFeature('${esc(pk.primary.id)}', event)" title="点击打开「${esc(pk.primary.n)}」完整机制与关联BD说明页">
                                         <span>${esc(pk.primary.n)}</span>
                                         <small style="opacity:0.78;font-weight:400">(${esc(pTypeLbl)})</small>
                                       </span>
-                                      ${pk.alts.length ? `<small style="color:var(--text-dim);margin-right:6px">备选:${esc(pk.alts.join("/"))}</small>` : ""}
+                                      ${pk.alts.length
+                                        ? `<span style="font-size:11.5px;color:var(--text-dim);margin-right:2px">备选:</span>${pk.alts
+                                            .map((al) => `<span class="alt-pick-chip" onclick="RTApp.openFeature('${esc(al.id)}', event)" title="点击查看备选词条「${esc(al.n)}」说明页">${esc(al.n)}</span>`)
+                                            .join("")}`
+                                        : ""}
                                     `;
                                   })
                                   .join("")
@@ -4681,7 +5520,7 @@
                                 .filter((pk) => pk.primary && pk.primary.d)
                                 .map(
                                   (pk) => `<div style="font-size:12.5px;color:var(--text-sec);margin-top:4px;padding-left:8px;border-left:2px solid var(--border-gold)">
-                                    <strong style="color:var(--gold-bright)">${esc(pk.primary.n)}：</strong>${nl2br(pk.primary.d.slice(0, 260))}
+                                    <strong style="color:var(--gold-bright);cursor:pointer" onclick="RTApp.openFeature('${esc(pk.primary.id)}', event)">${esc(pk.primary.n)} ↗：</strong>${nl2br(pk.primary.d.slice(0, 260))}
                                   </div>`
                                 )
                                 .join("")
@@ -4781,6 +5620,25 @@
     sidebar.querySelectorAll("[data-bs]").forEach((btn) => {
       btn.onclick = () => { state.bdSub = btn.getAttribute("data-bs"); renderAll(); };
     });
+    sidebar.querySelectorAll("[data-fgrp]").forEach((btn) => {
+      btn.onclick = () => { state.featGroup = btn.getAttribute("data-fgrp"); state.featPage = 1; renderAll(); };
+    });
+    sidebar.querySelectorAll("[data-ftag]").forEach((btn) => {
+      btn.onclick = () => {
+        const tg = btn.getAttribute("data-ftag");
+        state.featTag = state.featTag === tg ? "all" : tg;
+        state.featPage = 1;
+        renderAll();
+      };
+    });
+    sidebar.querySelectorAll("[data-fscale]").forEach((btn) => {
+      btn.onclick = () => {
+        const sc = btn.getAttribute("data-fscale");
+        state.featScaleStat = state.featScaleStat === sc ? "all" : sc;
+        state.featPage = 1;
+        renderAll();
+      };
+    });
     sidebar.querySelectorAll("[data-atier]").forEach((btn) => {
       btn.onclick = () => { state.archiveTierFilter = btn.getAttribute("data-atier"); renderAll(); };
     });
@@ -4792,6 +5650,18 @@
     });
     const bdInp = document.getElementById("bdSearchInp");
     if (bdInp) bdInp.oninput = (e) => { state.bdQuery = e.target.value; renderAll(); };
+    const featInp = document.getElementById("featSearchInp");
+    if (featInp) featInp.oninput = (e) => { state.featQuery = e.target.value; state.featPage = 1; renderAll(); };
+    const featBdChk = document.getElementById("featOnlyBdChk");
+    if (featBdChk) featBdChk.onchange = (e) => { state.featOnlyBdUsed = e.target.checked; state.featPage = 1; renderAll(); };
+    const featEnChk = document.getElementById("featEnemyChk");
+    if (featEnChk) featEnChk.onchange = (e) => { state.featIncludeEnemy = e.target.checked; state.featPage = 1; renderAll(); };
+    const featSortSel = document.getElementById("featSortSel");
+    if (featSortSel) featSortSel.onchange = (e) => { state.featSort = e.target.value; state.featPage = 1; renderAll(); };
+    const featTblBtn = document.getElementById("featViewTblBtn");
+    if (featTblBtn) featTblBtn.onclick = () => { state.featView = "table"; renderAll(); };
+    const featCardBtn = document.getElementById("featViewCardBtn");
+    if (featCardBtn) featCardBtn.onclick = () => { state.featView = "cards"; renderAll(); };
     const archInp = document.getElementById("archInp");
     if (archInp) archInp.oninput = (e) => { state.archiveQuery = e.target.value; renderAll(); };
   }
@@ -5048,6 +5918,12 @@
   // MASTER ROUTER
   // =========================================================================
   function renderAll() {
+    const activeEl = document.activeElement;
+    const focusInfo =
+      activeEl && activeEl.id && (activeEl.tagName === "INPUT" || activeEl.tagName === "TEXTAREA")
+        ? { id: activeEl.id, start: activeEl.selectionStart, end: activeEl.selectionEnd }
+        : null;
+
     updateBranchHeaderBadge();
     document.querySelectorAll(".nav-btn").forEach((b) => {
       b.classList.toggle("active", b.getAttribute("data-tab") === state.tab);
@@ -5063,6 +5939,18 @@
     else if (state.tab === "world") renderWorld(shell, sidebar, content);
     else if (state.tab === "builds") renderBuilds(shell, sidebar, content);
     else if (state.tab === "engine") renderEngine(shell, sidebar, content);
+
+    if (focusInfo) {
+      const nextInp = document.getElementById(focusInfo.id);
+      if (nextInp) {
+        nextInp.focus();
+        try {
+          if (typeof focusInfo.start === "number") {
+            nextInp.setSelectionRange(focusInfo.start, focusInfo.end);
+          }
+        } catch (_) {}
+      }
+    }
   }
 
   document.querySelectorAll(".nav-btn").forEach((btn) => {
@@ -5099,6 +5987,10 @@
     const itemRef = params.get("item");
     if (itemRef) {
       setTimeout(() => window.RTApp.openItem(itemRef), 30);
+    }
+    const featRef = params.get("feature");
+    if (featRef) {
+      setTimeout(() => window.RTApp.openFeature(featRef), 30);
     }
     const mode = params.get("mode");
     if (mode) state.wtMode = mode;
