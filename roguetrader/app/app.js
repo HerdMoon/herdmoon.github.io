@@ -1847,13 +1847,24 @@
         ? "全区地标底图"
         : "室外世界坐标";
 
+    const formatWaveRoleZh = (w, allW) => {
+      if (w && w.semantic_role_zh) return w.semantic_role_zh;
+      const pt = ((w && w.phase_type) || "").toLowerCase();
+      if (pt === "side") return "在场友军";
+      if (pt === "objective") return "关键目标";
+      if (["later", "next", "rise"].includes(pt)) return "后续增援";
+      if (pt === "start") return (allW && allW.length > 1) ? "开场主力" : "驻守敌群";
+      if (pt === "branch") return (allW && allW.length === 1) ? "必经拦路" : "分路/条件敌群";
+      return `敌群 #${(w && w.wave_no) || 1}`;
+    };
+
     const waveOptions = wavesWithPos.length
       ? `<select id="mapWaveSel" style="padding:3px 8px;font-size:12px">
-           <option value="-1" ${state.mapWaveIdx === -1 ? "selected" : ""}>全部敌群 (${wavesWithPos.reduce((n, w) => n + w.positions_xyh.length, 0)})</option>
+           <option value="-1" ${state.mapWaveIdx === -1 ? "selected" : ""}>全部参战单位 (${wavesWithPos.reduce((n, w) => n + w.positions_xyh.length, 0)})</option>
            ${(st.combat_waves || [])
              .map((w, idx) =>
                w.positions_xyh && w.positions_xyh.length
-                 ? `<option value="${idx}" ${state.mapWaveIdx === idx ? "selected" : ""}>第${w.wave_no}波：${esc(w.title_zh)} (${w.positions_xyh.length})</option>`
+                 ? `<option value="${idx}" ${state.mapWaveIdx === idx ? "selected" : ""}>[${esc(formatWaveRoleZh(w, st.combat_waves))}] ${esc(w.title_zh)} (${w.positions_xyh.length})</option>`
                  : ""
              )
              .join("")}
@@ -1866,11 +1877,13 @@
       .filter(({ p, idx }) => p.point_tier !== "cargo_minor" || state.mapShowCargo || idx === state.mapPointIdx || hlSet.has(idx))
       .map(({ p, idx }) => {
         const isCargo = p.point_tier === "cargo_minor";
+        const isWarn = Boolean(p.is_warning_reset_only);
+        const isRef = Boolean(p.is_reference_only);
         const hasLoot = p.loot && p.loot.length;
         const active = idx === state.mapPointIdx || hlSet.has(idx);
-        const iconPrefix = isCargo ? "📦" : "";
+        const iconPrefix = isWarn ? "⚠️" : isRef ? "🧭" : isCargo ? "📦" : "";
         return `<button class="map-ctrl-btn ${isCargo ? "pin-cargo" : ""} ${active ? "active" : ""}" data-pin-idx="${idx}" onclick="RTApp.selectMapPin(${idx}, false)" title="#${p.point_no} ${esc(p.label_zh || "")}">
-          ${iconPrefix}#${p.point_no} ${esc((p.label_zh || pointKindLabel(p.kind)).slice(0, 12))}${!isCargo && hasLoot ? " 🎁" : ""}${p.not_in_combat_required && !isCargo ? " [脱战]" : ""}
+          ${iconPrefix}#${p.point_no} ${esc((p.label_zh || pointKindLabel(p.kind)).slice(0, 12))}${!isCargo && hasLoot ? " 🎁" : ""}${isWarn ? " [勿乱点]" : isRef ? " [参考]" : p.not_in_combat_required && !isCargo ? " [脱战]" : ""}
         </button>`;
       })
       .join("");
@@ -2217,7 +2230,22 @@
       );
 
     // 2. Draw Subtle Directional Tactical Route Polyline connecting primary non-reference pins (#1 -> #2 -> ... -> #K)
-    const primaryRoutePts = pinItems.filter(({ pt }) => pt.point_tier !== "cargo_minor" && !pt.is_reference_only);
+    // Exclude cargo_minor, reference-only orientation pins, and `!` warning/reset-only switches from the tactical route polyline,
+    // and never chain terminal `出口 -> 出口` segments across alternative exit doors!
+    const rawPrimaryRoutePts = pinItems.filter(
+      ({ pt }) => pt.point_tier !== "cargo_minor" && !pt.is_reference_only && !pt.is_warning_reset_only
+    );
+    const primaryRoutePts = [];
+    let reachedTerminalExit = false;
+    for (let rIdx = 0; rIdx < rawPrimaryRoutePts.length; rIdx++) {
+      const item = rawPrimaryRoutePts[rIdx];
+      const isExitPin = item.pt.kind === "出口" || item.pt.kind === ">";
+      if (isExitPin && rIdx > 0) {
+        if (reachedTerminalExit) continue;
+        reachedTerminalExit = true;
+      }
+      primaryRoutePts.push(item);
+    }
     if (primaryRoutePts.length >= 2 && area.mode !== "star_system") {
       ctx.save();
       ctx.strokeStyle = "rgba(125, 211, 252, 0.34)";
@@ -2365,10 +2393,12 @@
       }
     }
 
-    // 4. Paint Pass (Z-ordered: unselected cargo -> unselected primary -> phase-highlighted -> active selected on top)
+    // 4. Paint Pass (Z-ordered: unselected cargo/ref -> unselected primary -> phase-highlighted -> active selected on top)
     const paintStyled = computedPins.map((item) => {
       const { pt, idx } = item;
       const isCargo = pt.point_tier === "cargo_minor";
+      const isWarn = Boolean(pt.is_warning_reset_only);
+      const isRef = Boolean(pt.is_reference_only);
       const isAct = idx === state.mapPointIdx;
       const isHl = !isAct && hlPinSet.has(idx);
       const sameFl = !activePt || inBand(pt.height);
@@ -2379,6 +2409,10 @@
         ? "#7dd3fc"
         : !sameFl
         ? "#6b828e"
+        : isWarn
+        ? "#f87171"
+        : isRef
+        ? "#94a3b8"
         : isCargo
         ? "rgba(196, 165, 102, 0.80)"
         : hasLoot
@@ -2386,8 +2420,8 @@
         : pt.not_in_combat_required
         ? "#8ad2fc"
         : "#72e5ab";
-      const zTier = isAct ? 3 : isHl ? 2 : isCargo ? 0 : 1;
-      return { ...item, isCargo, isAct, isHl, color, zTier };
+      const zTier = isAct ? 3 : isHl ? 2 : (isCargo || isRef) ? 0 : 1;
+      return { ...item, isCargo, isWarn, isRef, isAct, isHl, color, zTier };
     });
 
     paintStyled.sort((a, b) => a.zTier - b.zTier || b.idx - a.idx);
@@ -2479,6 +2513,8 @@
           <div>
             <strong style="color:var(--gold-bright)">#${activePt.point_no} ${esc(activePt.label_zh)}</strong>
             <span class="badge badge-dim" style="margin-left:4px">${esc(pointKindLabel(activePt.kind))}</span>
+            ${activePt.is_warning_reset_only ? `<span class="badge badge-red" style="margin-left:4px">⚠️ 误触重置开关（正常勿点）</span>` : ""}
+            ${activePt.is_reference_only ? `<span class="badge badge-dim" style="margin-left:4px">🧭 方位参考锚点</span>` : ""}
             ${activePt.not_in_combat_required ? `<span class="badge badge-cyan" style="margin-left:4px">需脱战</span>` : ""}
             ${chkStr ? `<span class="badge badge-purple" style="margin-left:4px">${esc(chkStr)}</span>` : ""}
             ${lootStr ? `<span style="color:#72e5ab;margin-left:6px">🎁 ${esc(lootStr)}</span>` : ""}
@@ -3338,8 +3374,13 @@
                   : !isBattle && pIdxs0.length
                   ? `style="cursor:pointer" onclick="RTApp.selectMapPhasePins([${pIdxs0.join(",")}], false)"`
                   : "";
-                const targetChipHtml = isBattle && ph.wave_refs && ph.wave_refs.length
-                  ? `<span class="badge badge-red">⚔ 第${ph.wave_refs.join("/")}波敌群</span>`
+                const wObjsRef = isBattle && ph.wave_refs && ph.wave_refs.length
+                  ? ph.wave_refs.map((wn) => (st.combat_waves || []).find((x) => Number(x.wave_no) === Number(wn)) || (st.combat_waves || [])[Math.max(0, Number(wn) - 1)]).filter(Boolean)
+                  : [];
+                const targetChipHtml = wObjsRef.length === 1
+                  ? `<span class="badge badge-red">⚔ ${esc(wObjsRef[0].semantic_role_zh || "迎战")} · ${esc(wObjsRef[0].title_zh)} (${wObjsRef[0].total_headcount}人)</span>`
+                  : wObjsRef.length > 1
+                  ? `<span class="badge badge-red">⚔ 参战敌群 (${wObjsRef.reduce((s, x) => s + Number(x.total_headcount || 0), 0)}人)</span>`
                   : formatPhaseRefsChip(pRefs, isCargoSweep);
                 return `
                   <div class="phase-row ${isBattle ? "phase-battle" : ""} ${isPhaseHl ? "phase-active" : ""}" ${clickAttr}>
@@ -3384,9 +3425,17 @@
 
       const wavesHtml = (st.combat_waves || []).length
         ? `<div class="card" style="border-color:rgba(207,70,70,0.5)">
-            <strong style="color:#ff9b9b;font-size:14.5px;display:block;margin-bottom:8px">⚔ 参战敌群与分波增援（${st.combat_waves.length} 组 · 1.0x 核心满额属性）</strong>
+            <strong style="color:#ff9b9b;font-size:14.5px;display:block;margin-bottom:8px">⚔ 现场参战敌群与战术分组（${st.combat_waves.length} 组 · 1.0x 核心满额属性）</strong>
             ${st.combat_waves
               .map((wv, wIdx) => {
+                const roleLabel = wv.semantic_role_zh || (
+                  wv.phase_type === "side" ? "在场友军" :
+                  wv.phase_type === "objective" ? "关键目标" :
+                  ["later", "next", "rise"].includes(wv.phase_type) ? "后续增援" :
+                  wv.phase_type === "start" ? (st.combat_waves.length > 1 ? "开场主力" : "驻守敌群") :
+                  (st.combat_waves.length === 1 ? "必经拦路" : "分路/条件敌群")
+                );
+                const isFriendly = wv.phase_type === "side" || wv.phase_type === "objective";
                 const unitChips = (wv.units || [])
                   .map((u) => {
                     const uRec = (Combat.units || {})[String(u.unit_id)];
@@ -3400,11 +3449,11 @@
                   })
                   .join("");
                 return `
-                  <div style="padding:9px 11px;background:var(--bg-deep);border-left:3px solid var(--crimson);border-radius:0 6px 6px 0;margin-bottom:8px">
+                  <div style="padding:9px 11px;background:var(--bg-deep);border-left:3px solid ${isFriendly ? "var(--cyan)" : "var(--crimson)"};border-radius:0 6px 6px 0;margin-bottom:8px">
                     <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px">
-                      <strong style="color:#ffadad;font-size:13.5px;cursor:pointer" onclick="RTApp.selectMapWave(${wIdx})">第 ${wv.wave_no} 波：${esc(wv.title_zh)}（${wv.total_headcount}人 · 点此地图高亮）</strong>
+                      <strong style="color:${isFriendly ? "#8ad2fc" : "#ffadad"};font-size:13.5px;cursor:pointer" onclick="RTApp.selectMapWave(${wIdx})">${esc(wv.title_zh)}（${wv.total_headcount}人 · 点此地图高亮）</strong>
                       <div style="display:flex;gap:4px">
-                        ${wv.phase_type ? `<span class="badge badge-red">${esc(wv.phase_type)}</span>` : ""}
+                        <span class="badge ${isFriendly ? "badge-cyan" : "badge-red"}">${esc(roleLabel)}</span>
                         ${wv.route_gate ? `<span class="badge badge-purple">${esc(wv.route_gate)}</span>` : ""}
                       </div>
                     </div>
