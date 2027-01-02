@@ -264,6 +264,9 @@
 
     mapStepId: "",
     mapPointIdx: 0,
+    mapHighlightPinIdxs: [],
+    mapShowCargo: true,
+    mapFocusCenterIdx: -1,
     mapAngleOffset: 0,
     mapFloorOnly: false,
     mapShowEnemies: true,
@@ -759,7 +762,14 @@
         return `<table class="data-table" style="margin:10px 0"><thead><tr>${hdr.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
       }
       if (t === "=panels") {
-        return `<div style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="color:var(--gold-bright);font-size:13px">定位六座反应堆立柱：</span>${[1, 2, 3, 4, 5, 6].map((i) => `<button class="map-ctrl-btn" onclick="RTApp.selectMapPin(${i}, true)">立柱 #${i}</button>`).join("")}</div>`;
+        return `<div style="margin:8px 0;display:flex;gap:6px;align-items:center;flex-wrap:wrap"><span style="color:var(--gold-bright);font-size:13px">定位六座反应堆立柱：</span>${[1, 2, 3, 4, 5, 6]
+          .map((i) => {
+            const pIdxFound = (st.points || []).findIndex((p) => (p.label_zh || "").includes("立柱 " + i));
+            const pIdx = pIdxFound >= 0 ? pIdxFound : i;
+            const pNo = st.points && st.points[pIdx] ? st.points[pIdx].point_no : i + 1;
+            return `<button class="map-ctrl-btn" onclick="RTApp.selectMapPin(${pIdx}, true)">立柱 ${i} (📍#${pNo})</button>`;
+          })
+          .join("")}</div>`;
       }
       if (t.startsWith("+") && t.includes("/")) {
         const sl = t.indexOf("/");
@@ -1553,20 +1563,64 @@
     },
 
     selectMapPin(idx0, focusZoom) {
+      const stCur = STEP_BY_ID.get(state.currentStepId);
+      const ptObj = stCur && stCur.points ? stCur.points[idx0] : null;
+      if (ptObj && ptObj.point_tier === "cargo_minor" && !state.mapShowCargo) {
+        state.mapShowCargo = true;
+      }
       state.mapPointIdx = idx0;
+      state.mapHighlightPinIdxs = [idx0];
       if (focusZoom) {
         state.mapZoom = Math.max(state.mapZoom, 2.4);
+        state.mapFocusCenterIdx = idx0;
         state.mapPanX = 0;
         state.mapPanY = 0;
       }
-      document.querySelectorAll(".map-pin-strip .map-ctrl-btn").forEach((b, i) => {
-        b.classList.toggle("active", i === idx0);
+      document.querySelectorAll(".map-pin-strip .map-ctrl-btn[data-pin-idx]").forEach((b) => {
+        b.classList.toggle("active", Number(b.getAttribute("data-pin-idx")) === idx0);
       });
       paintTacticalCanvas();
       if (!state.wtSplitMap) {
         const cv = document.getElementById("tacticalMapBox");
         if (cv && focusZoom) cv.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
+    },
+
+    selectMapPhasePins(idxList, focusZoom) {
+      if (!Array.isArray(idxList) || !idxList.length) return;
+      const stCur = STEP_BY_ID.get(state.currentStepId);
+      const hasCargo = idxList.some((ix) => stCur && stCur.points && stCur.points[ix] && stCur.points[ix].point_tier === "cargo_minor");
+      if (hasCargo && !state.mapShowCargo) {
+        state.mapShowCargo = true;
+      }
+      state.mapPointIdx = idxList[0];
+      state.mapHighlightPinIdxs = idxList.slice();
+      if (focusZoom) {
+        state.mapZoom = Math.max(state.mapZoom, 2.2);
+        state.mapFocusCenterIdx = idxList[0];
+        state.mapPanX = 0;
+        state.mapPanY = 0;
+      }
+      renderAll();
+      if (!state.wtSplitMap) {
+        const cv = document.getElementById("tacticalMapBox");
+        if (cv && focusZoom) cv.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    },
+
+    getRenderedCanvasPinPositions() {
+      return currentCanvasHitPins
+        .slice()
+        .sort((a, b) => a.idx - b.idx)
+        .map((p) => ({
+          idx: p.idx,
+          point_no: p.point_no,
+          tier: p.tier,
+          x: Number(p.x.toFixed(2)),
+          y: Number(p.y.toFixed(2)),
+          ox: Number(p.ox.toFixed(2)),
+          oy: Number(p.oy.toFixed(2)),
+        }));
     },
 
     selectMapWave(waveIdx0) {
@@ -1763,6 +1817,8 @@
     if (state.mapStepId !== st.step_id) {
       state.mapStepId = st.step_id;
       state.mapPointIdx = 0;
+      state.mapHighlightPinIdxs = [0];
+      state.mapFocusCenterIdx = -1;
       state.mapAngleOffset = 0;
       state.mapFloorOnly = false;
       state.mapWaveIdx = -1;
@@ -1777,6 +1833,7 @@
 
     const area = getDecodedArea(st.area_code);
     const pts = st.points || [];
+    const cargoCnt = pts.filter((p) => p.point_tier === "cargo_minor").length;
     const wavesWithPos = (st.combat_waves || []).filter((w) => w.positions_xyh && w.positions_xyh.length);
 
     const modeBadge =
@@ -1803,12 +1860,17 @@
          </select>`
       : "";
 
+    const hlSet = new Set(state.mapHighlightPinIdxs && state.mapHighlightPinIdxs.length ? state.mapHighlightPinIdxs : [state.mapPointIdx]);
     const pinButtons = pts
-      .map((p, idx) => {
+      .map((p, idx) => ({ p, idx }))
+      .filter(({ p, idx }) => p.point_tier !== "cargo_minor" || state.mapShowCargo || idx === state.mapPointIdx || hlSet.has(idx))
+      .map(({ p, idx }) => {
+        const isCargo = p.point_tier === "cargo_minor";
         const hasLoot = p.loot && p.loot.length;
-        const active = idx === state.mapPointIdx;
-        return `<button class="map-ctrl-btn ${active ? "active" : ""}" onclick="RTApp.selectMapPin(${idx}, false)">
-          #${p.point_no} ${esc((p.label_zh || pointKindLabel(p.kind)).slice(0, 11))}${hasLoot ? " 🎁" : ""}${p.not_in_combat_required ? " [脱战]" : ""}
+        const active = idx === state.mapPointIdx || hlSet.has(idx);
+        const iconPrefix = isCargo ? "📦" : "";
+        return `<button class="map-ctrl-btn ${isCargo ? "pin-cargo" : ""} ${active ? "active" : ""}" data-pin-idx="${idx}" onclick="RTApp.selectMapPin(${idx}, false)" title="#${p.point_no} ${esc(p.label_zh || "")}">
+          ${iconPrefix}#${p.point_no} ${esc((p.label_zh || pointKindLabel(p.kind)).slice(0, 12))}${!isCargo && hasLoot ? " 🎁" : ""}${p.not_in_combat_required && !isCargo ? " [脱战]" : ""}
         </button>`;
       })
       .join("");
@@ -1823,6 +1885,7 @@
           <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
             ${waveOptions}
             ${wavesWithPos.length ? `<button class="map-ctrl-btn ${state.mapShowEnemies ? "active" : ""}" id="mapToggleEnemyBtn">${state.mapShowEnemies ? "⚔敌军" : "⚔显敌"}</button>` : ""}
+            ${cargoCnt > 0 ? `<button class="map-ctrl-btn ${state.mapShowCargo ? "active" : ""}" id="mapCargoBtn" title="切换显示或隐藏纯船货补给箱">📦船货(${cargoCnt})</button>` : ""}
             ${area.mode === "grid3d" ? `<button class="map-ctrl-btn ${state.mapFloorOnly ? "active" : ""}" id="mapFloorBtn">同层</button>` : ""}
             <button class="map-ctrl-btn" id="mapFocusBtn">聚焦</button>
             <button class="map-ctrl-btn" id="mapResetBtn">复位</button>
@@ -1923,8 +1986,9 @@
 
     let centerRX = (minRX + maxRX) * 0.5;
     let centerRY = (minRY + maxRY) * 0.5;
-    if (state.mapZoom >= 2.0 && activePt) {
-      const [arx, ary] = rotXY(activePt.x, activePt.y);
+    const focusPt = state.mapFocusCenterIdx >= 0 ? pts[state.mapFocusCenterIdx] : null;
+    if (state.mapZoom >= 2.0 && focusPt) {
+      const [arx, ary] = rotXY(focusPt.x, focusPt.y);
       centerRX = arx;
       centerRY = ary;
     }
@@ -2139,90 +2203,266 @@
     });
 
     currentCanvasHitPins = [];
-    const placedLabels = [];
+    const hlPinSet = new Set(
+      state.mapHighlightPinIdxs && state.mapHighlightPinIdxs.length ? state.mapHighlightPinIdxs : [state.mapPointIdx]
+    );
+
+    // 1. Selection-Invariant Canonical Pin Set (strictly ordered by ascending idx = 0..N-1, NEVER sorted by mapPointIdx!)
     const pinItems = pts
       .map((pt, idx) => ({ pt, idx }))
-      .filter(({ pt, idx }) => !state.mapFloorOnly || inBand(pt.height) || idx === state.mapPointIdx);
+      .filter(
+        ({ pt, idx }) =>
+          (!state.mapFloorOnly || inBand(pt.height)) &&
+          (pt.point_tier !== "cargo_minor" || state.mapShowCargo || idx === state.mapPointIdx || hlPinSet.has(idx))
+      );
 
-    const ordered = [
-      ...pinItems.filter((x) => x.idx === state.mapPointIdx),
-      ...pinItems.filter((x) => x.idx !== state.mapPointIdx),
-    ];
+    // 2. Draw Subtle Directional Tactical Route Polyline connecting primary non-reference pins (#1 -> #2 -> ... -> #K)
+    const primaryRoutePts = pinItems.filter(({ pt }) => pt.point_tier !== "cargo_minor" && !pt.is_reference_only);
+    if (primaryRoutePts.length >= 2 && area.mode !== "star_system") {
+      ctx.save();
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.34)";
+      ctx.lineWidth = 1.9;
+      ctx.setLineDash([6, 5]);
+      ctx.beginPath();
+      const routeScr = primaryRoutePts.map(({ pt }) => toScreen(pt.x, pt.y));
+      routeScr.forEach(([sx, sy], rIdx) => {
+        if (rIdx === 0) ctx.moveTo(sx, sy);
+        else ctx.lineTo(sx, sy);
+      });
+      ctx.stroke();
+      ctx.setLineDash([]);
+      // Midpoint directional chevrons along non-trivial legs
+      ctx.fillStyle = "rgba(125, 211, 252, 0.62)";
+      for (let rIdx = 0; rIdx < routeScr.length - 1; rIdx++) {
+        const [x1, y1] = routeScr[rIdx];
+        const [x2, y2] = routeScr[rIdx + 1];
+        const segLen = Math.hypot(x2 - x1, y2 - y1);
+        if (segLen < 36) continue;
+        const mx = (x1 + x2) * 0.5;
+        const my = (y1 + y2) * 0.5;
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.rotate(ang);
+        ctx.beginPath();
+        ctx.moveTo(4.5, 0);
+        ctx.lineTo(-3.5, -3.4);
+        ctx.lineTo(-1.8, 0);
+        ctx.lineTo(-3.5, 3.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.restore();
+    }
 
+    // 3. Deterministic Co-Located Ground Anchor Clustering & Collision Layout (0.0px shift on selection!)
+    const placedLabels = [];
     const computedPins = [];
-    ordered.forEach(({ pt, idx }) => {
-      const [ox, oy] = toScreen(pt.x, pt.y);
-      if (ox < -40 || ox > W + 40 || oy < -40 || oy > H + 40) return;
-      let u = ox, v = oy;
-      const fits = (a, b) =>
-        a > 16 && a < W - 16 && b > 16 && b < H - 16 &&
-        placedLabels.every((t) => Math.hypot(t.u - a, t.v - b) > 28);
+    const assigned = new Set();
 
-      if (!fits(u, v)) {
-        for (let rad = 30; rad <= 105; rad += 18) {
-          let found = false;
-          for (let j = 0; j < 16; j++) {
-            const a = ox + Math.cos((j * Math.PI) / 8) * rad;
-            const b = oy + Math.sin((j * Math.PI) / 8) * rad;
-            if (fits(a, b)) {
-              u = a; v = b; found = true; break;
-            }
-          }
-          if (found) break;
+    const fitsAt = (a, b, minSep) =>
+      a > 16 &&
+      a < W - 16 &&
+      b > 16 &&
+      b < H - 16 &&
+      placedLabels.every((t) => Math.hypot(t.u - a, t.v - b) > Math.max(minSep, t.sep));
+
+    for (let i = 0; i < pinItems.length; i++) {
+      if (assigned.has(i)) continue;
+      const baseItem = pinItems[i];
+      const [bx, by] = toScreen(baseItem.pt.x, baseItem.pt.y);
+      if (bx < -45 || bx > W + 45 || by < -45 || by > H + 45) {
+        assigned.add(i);
+        continue;
+      }
+
+      // Group co-located pins (world distance <= 2.2m & same height band, or screen distance <= 14px)
+      const cluster = [{ ...baseItem, ox: bx, oy: by }];
+      assigned.add(i);
+      for (let j = i + 1; j < pinItems.length; j++) {
+        if (assigned.has(j)) continue;
+        const cand = pinItems[j];
+        const wDist = Math.hypot(cand.pt.x - baseItem.pt.x, cand.pt.y - baseItem.pt.y);
+        const hDiff = Math.abs(Number(cand.pt.height || 0) - Number(baseItem.pt.height || 0));
+        const [cx, cy] = toScreen(cand.pt.x, cand.pt.y);
+        const sDist = Math.hypot(cx - bx, cy - by);
+        if ((wDist <= 2.2 && hDiff <= 1.8) || (sDist <= 14 && hDiff <= 1.8)) {
+          cluster.push({ ...cand, ox: cx, oy: cy });
+          assigned.add(j);
         }
       }
-      placedLabels.push({ u, v });
+
+      if (cluster.length >= 2) {
+        const gx = cluster.reduce((s, c) => s + c.ox, 0) / cluster.length;
+        const gy = cluster.reduce((s, c) => s + c.oy, 0) / cluster.length;
+        const m = cluster.length;
+        const spreadX = 15;
+        // Deterministic candidate fan templates: prefer side-by-side above anchor (#3 left, #4 right), then below, then wider
+        const fanTemplates = [
+          (k) => [gx + (k - (m - 1) * 0.5) * (spreadX * 2), gy - 18],
+          (k) => [gx + (k - (m - 1) * 0.5) * (spreadX * 2), gy + 18],
+          (k) => [gx + (k - (m - 1) * 0.5) * (spreadX * 2.25), gy - 26],
+          (k) => [gx + (k - (m - 1) * 0.5) * (spreadX * 2.25), gy + 26],
+        ];
+        let chosenCoords = null;
+        for (let tIdx = 0; tIdx < fanTemplates.length; tIdx++) {
+          const fn = fanTemplates[tIdx];
+          const coords = cluster.map((_, k) => fn(k));
+          if (coords.every(([a, b]) => fitsAt(a, b, 24))) {
+            chosenCoords = coords;
+            break;
+          }
+        }
+        cluster.forEach((cItem, k) => {
+          const isCargo = cItem.pt.point_tier === "cargo_minor";
+          const sep = isCargo ? 21 : 25;
+          let u, v;
+          if (chosenCoords) {
+            [u, v] = chosenCoords[k];
+          } else {
+            u = Math.max(18, Math.min(W - 18, gx + (k - (m - 1) * 0.5) * 28));
+            v = Math.max(18, Math.min(H - 18, gy - 18));
+            if (!fitsAt(u, v, sep)) {
+              for (let rad = 28; rad <= 112; rad += 16) {
+                let ok = false;
+                for (let aIdx = 0; aIdx < 16; aIdx++) {
+                  const ang = ((aIdx + k * 2) * Math.PI) / 8;
+                  const ca = gx + Math.cos(ang) * rad;
+                  const cb = gy + Math.sin(ang) * rad;
+                  if (fitsAt(ca, cb, sep)) {
+                    u = ca; v = cb; ok = true; break;
+                  }
+                }
+                if (ok) break;
+              }
+            }
+          }
+          placedLabels.push({ u, v, sep });
+          computedPins.push({ ...cItem, gx, gy, u, v, isClustered: true });
+        });
+      } else {
+        const single = cluster[0];
+        const isCargo = single.pt.point_tier === "cargo_minor";
+        const sep = isCargo ? 20 : 26;
+        let u = single.ox;
+        let v = single.oy;
+        if (!fitsAt(u, v, sep)) {
+          for (let rad = 26; rad <= 106; rad += 16) {
+            let found = false;
+            for (let aIdx = 0; aIdx < 16; aIdx++) {
+              const ca = single.ox + Math.cos((aIdx * Math.PI) / 8) * rad;
+              const cb = single.oy + Math.sin((aIdx * Math.PI) / 8) * rad;
+              if (fitsAt(ca, cb, sep)) {
+                u = ca; v = cb; found = true; break;
+              }
+            }
+            if (found) break;
+          }
+        }
+        placedLabels.push({ u, v, sep });
+        computedPins.push({ ...single, gx: single.ox, gy: single.oy, u, v, isClustered: false });
+      }
+    }
+
+    // 4. Paint Pass (Z-ordered: unselected cargo -> unselected primary -> phase-highlighted -> active selected on top)
+    const paintStyled = computedPins.map((item) => {
+      const { pt, idx } = item;
+      const isCargo = pt.point_tier === "cargo_minor";
       const isAct = idx === state.mapPointIdx;
+      const isHl = !isAct && hlPinSet.has(idx);
       const sameFl = !activePt || inBand(pt.height);
       const hasLoot = pt.loot && pt.loot.length;
       const color = isAct
         ? "#ffca65"
+        : isHl
+        ? "#7dd3fc"
         : !sameFl
         ? "#6b828e"
+        : isCargo
+        ? "rgba(196, 165, 102, 0.80)"
         : hasLoot
         ? "#e6bd68"
         : pt.not_in_combat_required
         ? "#8ad2fc"
         : "#72e5ab";
-      computedPins.push({ pt, idx, ox, oy, u, v, color, isAct });
+      const zTier = isAct ? 3 : isHl ? 2 : isCargo ? 0 : 1;
+      return { ...item, isCargo, isAct, isHl, color, zTier };
     });
 
-    computedPins.reverse().forEach(({ pt, idx, ox, oy, u, v, color, isAct }) => {
-      if (Math.hypot(u - ox, v - oy) > 2) {
+    paintStyled.sort((a, b) => a.zTier - b.zTier || b.idx - a.idx);
+
+    const hitListTopFirst = [];
+    paintStyled.forEach(({ pt, idx, ox, oy, gx, gy, u, v, isCargo, isAct, isHl, color }) => {
+      const anchorX = gx !== undefined ? gx : ox;
+      const anchorY = gy !== undefined ? gy : oy;
+      if (Math.hypot(u - anchorX, v - anchorY) > 2.5) {
         ctx.beginPath();
-        ctx.moveTo(ox, oy);
+        ctx.moveTo(anchorX, anchorY);
         ctx.lineTo(u, v);
         ctx.strokeStyle = color;
-        ctx.lineWidth = 1.8;
+        ctx.lineWidth = isAct || isHl ? 2.0 : 1.5;
         ctx.stroke();
         ctx.beginPath();
-        ctx.arc(ox, oy, 3.2, 0, Math.PI * 2);
+        ctx.arc(anchorX, anchorY, 3.0, 0, Math.PI * 2);
         ctx.fillStyle = color;
         ctx.fill();
       }
-      const rad = isAct ? 14.5 : 12;
-      currentCanvasHitPins.push({ x: u, y: v, r: rad + 3, idx });
-      ctx.beginPath();
-      ctx.arc(u, v, rad, 0, Math.PI * 2);
-      ctx.fillStyle = color;
-      ctx.fill();
-      ctx.strokeStyle = isAct ? "#ffffff" : "#071318";
-      ctx.lineWidth = isAct ? 2.6 : 2;
-      ctx.stroke();
 
-      ctx.fillStyle = "#081317";
-      ctx.font = `700 ${isAct ? 12.5 : 11.5}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(String(pt.point_no), u, v + 0.5);
+      if (isCargo && !isAct && !isHl) {
+        const half = 9.2;
+        ctx.beginPath();
+        if (typeof ctx.roundRect === "function") {
+          ctx.roundRect(u - half, v - half, half * 2, half * 2, 4);
+        } else {
+          ctx.rect(u - half, v - half, half * 2, half * 2);
+        }
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = "#071318";
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+
+        ctx.fillStyle = "#081317";
+        ctx.font = "700 10.2px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(pt.point_no), u, v + 0.5);
+        hitListTopFirst.unshift({ x: u, y: v, ox, oy, r: half + 3, idx, point_no: pt.point_no, tier: "cargo_minor" });
+      } else {
+        const rad = isAct ? 14.5 : isHl ? 13.2 : 12;
+        if (isAct || isHl) {
+          ctx.beginPath();
+          ctx.arc(u, v, rad + 3.2, 0, Math.PI * 2);
+          ctx.strokeStyle = isAct ? "rgba(255, 202, 101, 0.36)" : "rgba(125, 211, 252, 0.35)";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.arc(u, v, rad, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.strokeStyle = isAct || isHl ? "#ffffff" : "#071318";
+        ctx.lineWidth = isAct ? 2.6 : isHl ? 2.2 : 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#081317";
+        ctx.font = `700 ${isAct ? 12.5 : 11.5}px sans-serif`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(pt.point_no), u, v + 0.5);
+        hitListTopFirst.unshift({ x: u, y: v, ox, oy, r: rad + 3, idx, point_no: pt.point_no, tier: pt.point_tier || "primary" });
+      }
     });
+    currentCanvasHitPins = hitListTopFirst;
 
-    ctx.fillStyle = "rgba(10, 15, 22, 0.82)";
-    ctx.fillRect(W - 236, 8, 228, 24);
+    ctx.fillStyle = "rgba(10, 15, 22, 0.84)";
+    ctx.fillRect(W - 294, 8, 286, 24);
     ctx.font = "11px sans-serif";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
-    ctx.fillStyle = "#ffca65"; ctx.fillText("●当前/战利品", W - 228, 20);
+    ctx.fillStyle = "#72e5ab"; ctx.fillText("●主线锚点", W - 286, 20);
+    ctx.fillStyle = "#e6bd68"; ctx.fillText("■船货/拾取", W - 222, 20);
     ctx.fillStyle = "#ff6b57"; ctx.fillText("◆开场敌军", W - 148, 20);
     ctx.fillStyle = "#ffb057"; ctx.fillText("▲后续增援", W - 82, 20);
 
@@ -2259,12 +2499,14 @@
 
     const btnEnemy = document.getElementById("mapToggleEnemyBtn");
     if (btnEnemy) btnEnemy.onclick = () => { state.mapShowEnemies = !state.mapShowEnemies; renderAll(); };
+    const btnCargo = document.getElementById("mapCargoBtn");
+    if (btnCargo) btnCargo.onclick = () => { state.mapShowCargo = !state.mapShowCargo; renderAll(); };
     const btnFloor = document.getElementById("mapFloorBtn");
     if (btnFloor) btnFloor.onclick = () => { state.mapFloorOnly = !state.mapFloorOnly; renderAll(); };
     const btnFocus = document.getElementById("mapFocusBtn");
-    if (btnFocus) btnFocus.onclick = () => { state.mapZoom = 2.4; state.mapPanX = 0; state.mapPanY = 0; paintTacticalCanvas(); };
+    if (btnFocus) btnFocus.onclick = () => { state.mapZoom = 2.4; state.mapFocusCenterIdx = state.mapPointIdx; state.mapPanX = 0; state.mapPanY = 0; paintTacticalCanvas(); };
     const btnReset = document.getElementById("mapResetBtn");
-    if (btnReset) btnReset.onclick = () => { state.mapZoom = 1.0; state.mapPanX = 0; state.mapPanY = 0; paintTacticalCanvas(); };
+    if (btnReset) btnReset.onclick = () => { state.mapZoom = 1.0; state.mapFocusCenterIdx = -1; state.mapPanX = 0; state.mapPanY = 0; paintTacticalCanvas(); };
     const btnRot = document.getElementById("mapRotBtn");
     if (btnRot) btnRot.onclick = () => { state.mapAngleOffset = (state.mapAngleOffset + 1) % 4; paintTacticalCanvas(); };
     const waveSel = document.getElementById("mapWaveSel");
@@ -2348,6 +2590,7 @@
       const hitPin = currentCanvasHitPins.find((p) => Math.hypot(p.x - mx, p.y - my) <= p.r);
       if (hitPin) {
         state.mapPointIdx = hitPin.idx;
+        state.mapHighlightPinIdxs = [hitPin.idx];
         renderAll();
         return;
       }
@@ -3059,10 +3302,24 @@
         ? `<div style="margin-top:6px;font-size:12.5px;color:#8ad2fc">🔗 <strong>跨卷同源关联：</strong>${esc(crossVolPair.note_zh)} → <span class="entity-chip" onclick="RTApp.goStep('${esc(crossVolPair.peer_step_id)}')">${esc(crossVolPair.peer_step_id)}</span></div>`
         : "";
 
+      const formatPhaseRefsChip = (pRefs, isCargoSweep) => {
+        if (!Array.isArray(pRefs) || !pRefs.length) return "";
+        const isContig = pRefs.length >= 2 && pRefs.every((v, idx) => idx === 0 || v === pRefs[idx - 1] + 1);
+        if (isCargoSweep) {
+          const txt = isContig ? `#${pRefs[0]}～#${pRefs[pRefs.length - 1]}` : pRefs.map((n) => `#${n}`).join("、");
+          return `<span class="badge badge-dim" style="color:var(--gold-bright);border-color:var(--border-gold)">📦 点位 ${txt}</span>`;
+        }
+        const txt = pRefs.map((n) => `#${n}`).join(" → ");
+        return `<span class="badge badge-cyan">📍 点位 ${txt}</span>`;
+      };
+
+      const curHlSet = new Set(
+        state.mapHighlightPinIdxs && state.mapHighlightPinIdxs.length ? state.mapHighlightPinIdxs : [state.mapPointIdx]
+      );
       const phasesHtml = (st.phases || []).length
         ? `<div class="card">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-              <strong style="color:var(--gold-bright);font-size:14.5px">⚡ 核验微阶段与脱战行动序（共 ${st.phases.length} 阶段 · 点击可在地形图定位）</strong>
+              <strong style="color:var(--gold-bright);font-size:14.5px">⚡ 行动步骤与地图点位对应关系（共 ${st.phases.length} 步 · 点击高亮对应地图点位）</strong>
               <span class="badge ${st.phases[0].phase_origin === "a45_verified" ? "badge-green" : "badge-cyan"}">
                 ${st.phases[0].phase_origin === "a45_verified" ? "A45 存档实证阶段" : "五公理空间因果编译阶段"}
               </span>
@@ -3070,15 +3327,25 @@
             ${st.phases
               .map((ph) => {
                 const isBattle = ph.action_code === "b";
+                const pRefs = ph.point_refs || [];
+                const pIdxs0 = pRefs.map((n) => Math.max(0, Number(n) - 1));
+                const isCargoSweep =
+                  ph.phase_origin === "compiler_cargo_sweep" ||
+                  (pIdxs0.length > 0 && pIdxs0.every((ix) => st.points && st.points[ix] && st.points[ix].point_tier === "cargo_minor"));
+                const isPhaseHl = !isBattle && pIdxs0.length > 0 && pIdxs0.every((ix) => curHlSet.has(ix)) && pIdxs0.length === curHlSet.size;
                 const clickAttr = isBattle && ph.wave_refs && ph.wave_refs.length
                   ? `style="cursor:pointer" onclick="RTApp.selectMapWave(${Math.max(0, ph.wave_refs[0] - 1)})"`
-                  : !isBattle && ph.point_refs && ph.point_refs.length
-                  ? `style="cursor:pointer" onclick="RTApp.selectMapPin(${Math.max(0, ph.point_refs[0] - 1)}, true)"`
+                  : !isBattle && pIdxs0.length
+                  ? `style="cursor:pointer" onclick="RTApp.selectMapPhasePins([${pIdxs0.join(",")}], false)"`
                   : "";
+                const targetChipHtml = isBattle && ph.wave_refs && ph.wave_refs.length
+                  ? `<span class="badge badge-red">⚔ 第${ph.wave_refs.join("/")}波敌群</span>`
+                  : formatPhaseRefsChip(pRefs, isCargoSweep);
                 return `
-                  <div class="phase-row ${isBattle ? "phase-battle" : ""}" ${clickAttr}>
-                    <span class="phase-no">#${ph.phase_no}</span>
+                  <div class="phase-row ${isBattle ? "phase-battle" : ""} ${isPhaseHl ? "phase-active" : ""}" ${clickAttr}>
+                    <span class="phase-no">步骤 ${ph.phase_no}</span>
                     <span class="badge ${isBattle ? "badge-red" : "badge-gold"}">${esc(ph.relation_name)}</span>
+                    ${targetChipHtml}
                     <div style="flex:1">
                       <div>${esc(ph.instruction_zh)}</div>
                       ${ph.compiler_note_zh ? `<div style="font-size:12px;color:#82f5bb;margin-top:2px">${esc(ph.compiler_note_zh)}</div>` : ""}
